@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>The Long Game, Engineered</title>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:wght@300;400;500&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet"/>
+    <meta name="apple-mobile-web-app-capable" content="yes"/>
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+    <meta name="apple-mobile-web-app-title" content="The Long Game"/>
+    <meta name="theme-color" content="#1B3A6B"/>
+    <link rel="manifest" href="/manifest.json"/>
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png"/>
+    <script type="module" crossorigin src="/assets/index-HFnavhc_.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-CraIYyz3.css">
+  </head>
+  <body>
+    <!-- Splash screen — removed by JS after app loads -->
+    <div id="splash">
+      <svg width="72" height="72" viewBox="0 0 110 110" xmlns="http://www.w3.org/2000/svg">
+        <g id="splash-star">
+          <!-- 4-pointed star path matching the PWA icon -->
+          <path d="
+            M55 8
+            C55 8 48 35 35 48
+            C22 61 8 55 8 55
+            C8 55 35 62 48 75
+            C61 88 55 102 55 102
+            C55 102 62 75 75 62
+            C88 49 102 55 102 55
+            C102 55 75 48 62 35
+            C49 22 55 8 55 8Z
+          " fill="white" opacity="0.92"/>
+        </g>
+      </svg>
+    </div>
+
+    <div id="root"></div>
+
+    <style>
+      #splash {
+        position: fixed;
+        inset: 0;
+        background: #2D4F8A;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 99999;
+        transition: opacity .6s cubic-bezier(.4,0,.2,1);
+      }
+      #splash.fade-out {
+        opacity: 0;
+        pointer-events: none;
+      }
+      #splash-star {
+        animation: splashPulse .9s cubic-bezier(.25,.46,.45,.94) forwards;
+        transform-origin: 55px 55px;
+      }
+      @keyframes splashPulse {
+        0%   { opacity: 0; transform: scale(0.75); }
+        100% { opacity: 1; transform: scale(1); }
+      }
+    </style>
+
+    <script>
+      window.addEventListener('load', function() {
+        setTimeout(function() {
+          var splash = document.getElementById('splash');
+          if (splash) {
+            splash.classList.add('fade-out');
+            setTimeout(function() { splash.remove(); }, 650);
+          }
+        }, 600);
+      });
+    </script>
+
+  </body>
+</html>
