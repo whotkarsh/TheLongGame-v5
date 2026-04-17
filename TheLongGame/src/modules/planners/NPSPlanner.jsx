@@ -1,5 +1,6 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import ResetButton from '../../components/ResetButton';
+import ModulePDFExport from '../../components/ModulePDFExport';
 import { useIsMobile } from '../../hooks/useIsMobile';
 import { Line, Bar } from 'react-chartjs-2';
 import {
@@ -11,7 +12,7 @@ import Toggle from '../../components/Toggle';
 import ConceptCard from '../../components/ConceptCard';
 import { useApp } from '../../hooks/useAppState';
 import { fmtShort, sipFV, lsGet, lsSet } from '../../utils/finance';
-import { chartOpts } from '../../utils/chartHelpers';
+import { chartOpts, cssVar } from '../../utils/chartHelpers';
 
 ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, BarElement, Title, Tooltip, Legend, Filler);
 
@@ -42,8 +43,10 @@ export default function NPSPlanner() {
   const [tab, setTab] = useState('compare');
   const set = (k, v) => setP(prev => { const n = { ...prev, [k]: v }; lsSet(LS, n); return n; });
 
+  useEffect(() => { setP(() => { const l = load(); return { ...l, newRegime: regime === 'new' }; }); setTab('compare'); }, [resetKey]);
+
   // Keep local newRegime in sync with global regime setting
-  React.useEffect(() => { set('newRegime', regime === 'new'); }, [regime]);
+  React.useEffect(() => { set('newRegime', regime === 'new'); }, [regime, set]);
 
   const yrs         = Math.max(1, p.retire - p.age);
   const empMonthly  = p.employer ? Math.round(p.basic * p.empPct / 100) : 0;
@@ -123,9 +126,9 @@ export default function NPSPlanner() {
   const compareChartData = {
     labels: compareLabels,
     datasets: [
-      { label:'MF corpus',  data:mfLine,    borderColor:'#1B3A6B', backgroundColor:'transparent', borderWidth:2, fill:false, tension:0.3, pointRadius:0 },
-      { label:'NPS corpus', data:npsLine,   borderColor:'#2A8C7A', backgroundColor:'transparent', borderWidth:2, fill:false, tension:0.3, pointRadius:0 },
-      { label:'Combined',   data:comboLine, borderColor:'#C4860A', backgroundColor:'rgba(196,134,10,0.07)', borderWidth:2.5, fill:true, tension:0.3, pointRadius:0 },
+      { label:'MF corpus',  data:mfLine,    borderColor:cssVar('--navy'),  backgroundColor:'transparent',        borderWidth:2,   fill:false, tension:0.3, pointRadius:0 },
+      { label:'NPS corpus', data:npsLine,   borderColor:cssVar('--green'), backgroundColor:'transparent',        borderWidth:2,   fill:false, tension:0.3, pointRadius:0 },
+      { label:'Combined',   data:comboLine, borderColor:cssVar('--gold'),  backgroundColor:cssVar('--gold-dim'), borderWidth:2.5, fill:true,  tension:0.3, pointRadius:0 },
     ],
   };
 
@@ -134,7 +137,7 @@ export default function NPSPlanner() {
   const cumTaxData = taxLabels.map((_, i) => Math.round(annualTaxSaving * (i + 1)));
   const taxChartData = {
     labels: taxLabels,
-    datasets: [{ label:'Cumulative tax saved', data:cumTaxData, backgroundColor:'rgba(27,58,107,0.7)', borderColor:'#1B3A6B', borderWidth:1 }],
+    datasets: [{ label:'Cumulative tax saved', data:cumTaxData, backgroundColor:cssVar('--navy'), borderColor:cssVar('--navy'), borderWidth:1 }],
   };
 
   // ── Monthly checklist ─────────────────────────────────────────────────────
@@ -199,7 +202,24 @@ export default function NPSPlanner() {
         ]}
         footer="The comparison tab is illustrative — NPS and mutual funds serve different roles. Use this to size your NPS contribution, not to choose between them."
       />
-      <div style={{ display:'flex', justifyContent:'flex-end', marginBottom:8 }}>
+      <div style={{ display:'flex', justifyContent:'flex-end', gap:8, marginBottom:8 }}>
+        <ModulePDFExport
+          moduleName="NPSPlanner"
+          accentColor="var(--navy)"
+          heroValue={fmtShort(corpus)}
+          heroLabel="Retirement Corpus"
+          inputs={[
+            { label: 'Current Age', value: p.age },
+            { label: 'Retirement Age', value: p.retire },
+            { label: 'Monthly Contribution', value: fmtShort(eeMonthly) },
+            { label: 'Expected Return', value: (p.ret).toFixed(1) + '%' },
+          ]}
+          results={[
+            { label: pension > 0 ? 'Monthly Pension (20% annuity)' : 'Full Lump Sum', value: fmtShort(pension || lumpCorpus), badge: corpus <= 800000 ? 'Fully Tax-Free' : corpus <= 1200000 ? '₹6L Tax-Free' : '60% Tax-Free', badgeBg: 'rgba(99,102,241,0.15)', badgeColor: '#6366f1' },
+            { label: 'Lifetime Tax Saving', value: fmtShort(lifetimeTaxSaving), color: '#2a8c7a' },
+            { label: 'Post-Retirement Return', value: (p.annRate).toFixed(1) + '%', color: '#6b6560' },
+          ]}
+        />
         <ResetButton
           keys={['tlg_nps_v2']}
           onReset={() => setResetKey(k => k + 1)}
@@ -251,19 +271,19 @@ export default function NPSPlanner() {
             ].map(([l, v], i, arr) => (
               <div key={l} style={{ display:'flex', justifyContent:'space-between', alignItems:'baseline', padding:'4px 0', borderBottom: i < arr.length - 1 ? '0.5px solid var(--navy-border)' : 'none' }}>
                 <span style={{ fontSize:12, color:'var(--text2)' }}>{l}</span>
-                <span style={{ fontFamily:"'Space Mono',monospace", fontSize:12, fontWeight:500, color:'var(--navy)' }}>{v}</span>
+                <span style={{ fontFamily:"var(--font-mono)", fontSize:13, fontWeight:500, color:'var(--navy)' }}>{v}</span>
               </div>
             ))}
             <div style={{ display:'flex', justifyContent:'space-between', alignItems:'baseline', paddingTop:6, marginTop:4, borderTop:'1px solid var(--navy-border)' }}>
               <span style={{ fontSize:12.5, fontWeight:500, color:'var(--navy)' }}>Total NPS monthly</span>
-              <span style={{ fontFamily:"'Space Mono',monospace", fontSize:14, fontWeight:700, color:'var(--navy)' }}>{fmtShort(totalMonthly)}</span>
+              <span style={{ fontFamily:"var(--font-mono)", fontSize:14, fontWeight:700, color:'var(--navy)' }}>{fmtShort(totalMonthly)}</span>
             </div>
           </div>
 
           {/* Main corpus */}
           <div style={{ background:'var(--navy-dim)', border:'1px solid var(--navy-border)', borderRadius:'var(--rs)', padding:'18px 20px', marginBottom:14 }}>
             <div style={{ fontSize:11, fontWeight:500, textTransform:'uppercase', letterSpacing:'0.6px', color:'var(--navy)', marginBottom:6 }}>NPS Corpus at retirement</div>
-            <div style={{ fontFamily:"'Space Mono',monospace", fontSize:38, fontWeight:700, color:'var(--navy)', lineHeight:1 }}>{fmtShort(corpus)}</div>
+            <div style={{ fontFamily:"var(--font-mono)", fontSize:38, fontWeight:700, color:'var(--navy)', lineHeight:1 }}>{fmtShort(corpus)}</div>
             <div style={{ fontSize:12, color:'var(--text2)', marginTop:6 }}>{yrs} yrs · {fmtShort(totalMonthly)}/mo total</div>
           </div>
 
@@ -271,22 +291,22 @@ export default function NPSPlanner() {
             <div className="h-card">
               <div className="hl">Tax-free lump sum</div>
               <div className="hv" style={{ color:'var(--green)' }}>{fmtShort(taxFreeLump)}</div>
-              <div style={{ fontSize:'10.5px', color:'var(--text3)', marginTop:3 }}>Sec 10(12A)</div>
+              <div style={{ fontSize:11, color:'var(--text3)', marginTop:3 }}>Sec 10(12A)</div>
             </div>
             <div className="h-card">
               <div className="hl">Monthly pension</div>
               <div className="hv" style={{ color:'var(--gold)' }}>{pension > 0 ? fmtShort(pension)+'/mo' : '—'}</div>
-              <div style={{ fontSize:'10.5px', color:'var(--text3)', marginTop:3 }}>{p.annRate}% annuity · taxable</div>
+              <div style={{ fontSize:11, color:'var(--text3)', marginTop:3 }}>{p.annRate}% annuity · taxable</div>
             </div>
             <div className="h-card">
               <div className="hl">Annual tax saving</div>
               <div className="hv" style={{ color:'var(--navy)' }}>{fmtShort(annualTaxSaving)}/yr</div>
-              <div style={{ fontSize:'10.5px', color:'var(--text3)', marginTop:3 }}>80CCD(2) · {Math.round(globalSlabRate*100)}% slab</div>
+              <div style={{ fontSize:11, color:'var(--text3)', marginTop:3 }}>80CCD(2) · {Math.round(globalSlabRate*100)}% slab</div>
             </div>
             <div className="h-card">
               <div className="hl">Career tax saving</div>
               <div className="hv">{fmtShort(annualTaxSaving * yrs)}</div>
-              <div style={{ fontSize:'10.5px', color:'var(--text3)', marginTop:3 }}>over {yrs} years</div>
+              <div style={{ fontSize:11, color:'var(--text3)', marginTop:3 }}>over {yrs} years</div>
             </div>
           </div>
 
@@ -315,7 +335,7 @@ export default function NPSPlanner() {
           ].map((k,i)=>(
             <div key={i} style={{ background:'var(--surface2)', borderRadius:'var(--rs)', padding:'12px 14px', borderTop:`2px solid ${k.color}` }}>
               <div style={{ fontSize:10, fontWeight:600, textTransform:'uppercase', letterSpacing:'0.8px', color:k.color, marginBottom:4 }}>{k.lbl}</div>
-              <div style={{ fontFamily:"'Space Mono',monospace", fontSize:18, fontWeight:700, color:k.color }}>{k.val}</div>
+              <div style={{ fontFamily:"var(--font-mono)", fontSize:18, fontWeight:700, color:k.color }}>{k.val}</div>
               <div style={{ fontSize:11, color:'var(--text3)', marginTop:3 }}>{k.sub}</div>
             </div>
           ))}
@@ -336,9 +356,9 @@ export default function NPSPlanner() {
         <div className="card" style={{ marginBottom:18 }}>
           <div className="card-title">Pure MF Path vs MF + NPS 3.0 Path</div>
           <div style={{ display:'flex', gap:16, marginBottom:12, flexWrap:'wrap', fontSize:'11.5px', color:'var(--text2)' }}>
-            <span><span style={{ display:'inline-block', width:10, height:10, borderRadius:2, background:'#1B3A6B', marginRight:4, verticalAlign:'middle' }}/>MF corpus</span>
-            <span><span style={{ display:'inline-block', width:10, height:10, borderRadius:2, background:'#2A8C7A', marginRight:4, verticalAlign:'middle' }}/>NPS corpus</span>
-            <span><span style={{ display:'inline-block', width:10, height:10, borderRadius:2, background:'#C4860A', marginRight:4, verticalAlign:'middle' }}/>Combined</span>
+            <span><span style={{ display:'inline-block', width:10, height:10, borderRadius:2, background:'var(--navy)',  marginRight:4, verticalAlign:'middle' }}/>MF corpus</span>
+            <span><span style={{ display:'inline-block', width:10, height:10, borderRadius:2, background:'var(--green)', marginRight:4, verticalAlign:'middle' }}/>NPS corpus</span>
+            <span><span style={{ display:'inline-block', width:10, height:10, borderRadius:2, background:'var(--gold)',  marginRight:4, verticalAlign:'middle' }}/>Combined</span>
           </div>
           <div style={{ height:260, width:'100%', overflow:'hidden' }}>
             <Line data={compareChartData} options={chartOpts(isDark)} />
@@ -383,12 +403,12 @@ export default function NPSPlanner() {
             ].map((path,i) => (
               <div key={i} style={{ background:'var(--surface2)', borderRadius:'var(--r)', padding:'16px', borderTop:`3px solid ${path.color}` }}>
                 <div style={{ fontSize:10, fontWeight:600, textTransform:'uppercase', letterSpacing:'0.8px', color:path.color, marginBottom:4 }}>{path.title}</div>
-                <div style={{ fontFamily:"'Space Mono',monospace", fontSize:22, fontWeight:700, color:path.color, marginBottom:4 }}>{path.corpus}</div>
+                <div style={{ fontFamily:"var(--font-mono)", fontSize:22, fontWeight:700, color:path.color, marginBottom:4 }}>{path.corpus}</div>
                 <div style={{ fontSize:11, color:'var(--text3)', marginBottom:12 }}>{path.sub}</div>
                 {path.items.map(([l,v],j) => (
                   <div key={j} style={{ display:'flex', justifyContent:'space-between', padding:'4px 0', borderBottom:'0.5px solid var(--border-light)', fontSize:'11.5px' }}>
                     <span style={{ color:'var(--text2)' }}>{l}</span>
-                    <span style={{ fontFamily:"'Space Mono',monospace", fontSize:11, color: i===1 ? path.color : 'var(--text)' }}>{v}</span>
+                    <span style={{ fontFamily:"var(--font-mono)", fontSize:11, color: i===1 ? path.color : 'var(--text)' }}>{v}</span>
                   </div>
                 ))}
               </div>
@@ -410,8 +430,8 @@ export default function NPSPlanner() {
           <div style={{ display:'grid', gridTemplateColumns:isMobile?'1fr 1fr':'repeat(3,1fr)', gap:12, marginBottom:18 }}>
             {breakdownCards.map((c,i) => (
               <div key={i} style={{ background:'var(--surface2)', borderRadius:'var(--rs)', padding:'14px 16px', borderLeft:`3px solid ${c.color?c.color.replace('var(--navy)','var(--navy-border)').replace('var(--green)','var(--green-border)').replace('var(--red)','var(--red-border)').replace('var(--gold)','var(--gold-border-soft)'):'var(--border)'}` }}>
-                <div style={{ fontSize:10, fontWeight:500, textTransform:'uppercase', letterSpacing:'0.5px', color:'var(--text3)', marginBottom:5 }}>{c.label}</div>
-                <div style={{ fontFamily:"'Space Mono',monospace", fontSize:c.color?19:16, fontWeight:500, color:c.color||'var(--text)' }}>{c.val}</div>
+                <div style={{ fontSize:11, fontWeight:500, textTransform:'uppercase', letterSpacing:'0.5px', color:'var(--text3)', marginBottom:5 }}>{c.label}</div>
+                <div style={{ fontFamily:"var(--font-mono)", fontSize:c.color?19:16, fontWeight:500, color:c.color||'var(--text)' }}>{c.val}</div>
                 <div style={{ fontSize:11, color:'var(--text2)', marginTop:3 }}>{c.sub}</div>
               </div>
             ))}
@@ -449,7 +469,7 @@ export default function NPSPlanner() {
           {/* Header */}
           <div style={{ display:'grid', gridTemplateColumns:'1fr auto auto', gap:0, marginBottom:4, paddingBottom:8, borderBottom:'1px solid var(--border)' }}>
             {['Where to put the money','Monthly','%'].map((h,i)=>(
-              <div key={i} style={{ fontSize:10, fontWeight:500, textTransform:'uppercase', letterSpacing:'0.5px', color:'var(--text3)', textAlign:i>0?'right':undefined, minWidth:i===1?90:i===2?60:undefined }}>{h}</div>
+              <div key={i} style={{ fontSize:11, fontWeight:500, textTransform:'uppercase', letterSpacing:'0.5px', color:'var(--text3)', textAlign:i>0?'right':undefined, minWidth:i===1?90:i===2?60:undefined }}>{h}</div>
             ))}
           </div>
 
@@ -462,8 +482,8 @@ export default function NPSPlanner() {
                 </div>
                 <div style={{ fontSize:11, color:'var(--text3)', marginTop:2, paddingLeft:17 }}>{c.note}</div>
               </div>
-              <div style={{ fontFamily:"'Space Mono',monospace", fontSize:13, fontWeight:500, color:'var(--text)', textAlign:'right', minWidth:90 }}>{fmtShort(c.amt)}</div>
-              <div style={{ fontFamily:"'Space Mono',monospace", fontSize:12, color:'var(--text2)', textAlign:'right', minWidth:60 }}>
+              <div style={{ fontFamily:"var(--font-mono)", fontSize:13, fontWeight:500, color:'var(--text)', textAlign:'right', minWidth:90 }}>{fmtShort(c.amt)}</div>
+              <div style={{ fontFamily:"var(--font-mono)", fontSize:13, color:'var(--text2)', textAlign:'right', minWidth:60 }}>
                 {checkTotal > 0 ? Math.round(c.amt / checkTotal * 100) : 0}%
               </div>
             </div>
@@ -472,8 +492,8 @@ export default function NPSPlanner() {
           {/* Total */}
           <div style={{ display:'grid', gridTemplateColumns:'1fr auto auto', gap:0, padding:'12px 0 0', borderTop:'2px solid var(--text)', marginTop:4 }}>
             <div style={{ fontSize:13, fontWeight:500, color:'var(--text)' }}>Total monthly outflow</div>
-            <div style={{ fontFamily:"'Space Mono',monospace", fontSize:14, fontWeight:500, color:'var(--text)', textAlign:'right', minWidth:90 }}>{fmtShort(checkTotal)}</div>
-            <div style={{ fontFamily:"'Space Mono',monospace", fontSize:12, color:'var(--text2)', textAlign:'right', minWidth:60 }}>100%</div>
+            <div style={{ fontFamily:"var(--font-mono)", fontSize:14, fontWeight:500, color:'var(--text)', textAlign:'right', minWidth:90 }}>{fmtShort(checkTotal)}</div>
+            <div style={{ fontFamily:"var(--font-mono)", fontSize:13, color:'var(--text2)', textAlign:'right', minWidth:60 }}>100%</div>
           </div>
         </div>
       )}

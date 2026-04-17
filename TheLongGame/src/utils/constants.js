@@ -40,21 +40,21 @@ export const HEALTH_PROFILES = {
 };
 
 export const PLANNER_MODES = [
-  { id:'mf',     icon:'TrendingUp', name:'Make It Grow',       sub:'SIP · Lumpsum · Tax'    },
-  { id:'nps',    icon:'Hourglass',  name:'When I\'m 60',       sub:'NPS · Retirement'       },
-  { id:'goal',   icon:'Flag',       name:'I Have a Dream',     sub:'Goals · Timeline'       },
-  { id:'health', icon:'Activity',   name:'Is It Healthy?',     sub:'Score · Rebalance'      },
-  { id:'ef',     icon:'Umbrella',   name:'Productive Paranoia',sub:'Emergency · Safety'     },
+  { id:'mf',     icon:'TrendingUp', name:'Moneyball',                  sub:'SIP · Lumpsum · Tax'    },
+  { id:'nps',    icon:'Hourglass',  name:'Succession',                 sub:'NPS · Retirement'       },
+  { id:'goal',   icon:'Flag',       name:'The Bucket List',            sub:'Goals · Timeline'       },
+  { id:'ef',     icon:'Umbrella',   name:'The Martian',                sub:'Emergency · Safety'     },
+  { id:'ins',    icon:'Shield',     name:'The Umbrella Academy',       sub:'Insurance · Gaps'       },
 ];
 
 export const TOOLS_MODES = [
-  { id:'budget', icon:'PieChart',     name:'Where Did It All Go',   sub:'50/30/20 · Sandbox'   },
-  { id:'home',   icon:'Home',         name:'Sentimental but Broke', sub:'35/50 · Rent vs Buy'  },
-  { id:'car',    icon:'Car',          name:'Nice Car, Though',      sub:'20-4-10 · Afford'     },
-  { id:'loan',   icon:'Scissors',     name:'Kill the Loan',         sub:'Prepay · Invest'      },
-  { id:'cc',     icon:'CreditCard',   name:'The Minimum Lie',       sub:'Credit Card · True Cost'},
-  { id:'debt',   icon:'ArrowUpRight', name:'The Great Escape',      sub:'Avalanche · Snowball' },
-  { id:'fire',   icon:'Rocket',       name:'Escape Velocity',       sub:'FIRE · 3.5% Rule'     },
+  { id:'budget', icon:'PieChart',     name:'Confessions of a Shopaholic', sub:'50/30/20 · Sandbox'   },
+  { id:'home',   icon:'Home',         name:'The Money Pit',               sub:'35/50 · Rent vs Buy'  },
+  { id:'car',    icon:'Car',          name:'Fast & Furious',              sub:'20-4-10 · Afford'     },
+  { id:'loan',   icon:'Scissors',     name:'Kill Bill',                   sub:'Prepay · Invest'      },
+  { id:'cc',     icon:'CreditCard',   name:'Liar Liar',                   sub:'Credit Card · True Cost'},
+  { id:'debt',   icon:'ArrowUpRight', name:'Prison Break',                sub:'Avalanche · Snowball' },
+  { id:'fire',   icon:'Rocket',       name:'Office Space',                sub:'FIRE · 3.5% Rule'     },
 ];
 
 export const GUIDE_LESSONS = [

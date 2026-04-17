@@ -1,7 +1,11 @@
+// Resolve a CSS custom property to its computed value (for Chart.js which can't parse var())
+export function cssVar(name) {
+  return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+}
+
 // Shared chart options factory — respects dark mode
 export function chartOpts(isDark) {
   const grid = isDark ? 'rgba(255,255,255,0.04)' : 'rgba(0,0,0,0.04)';
-  const tick  = isDark ? '#5A5870' : '#9E9890';
   return {
     responsive: true, maintainAspectRatio: false,
     interaction: { mode: 'index', intersect: false },
@@ -9,17 +13,17 @@ export function chartOpts(isDark) {
     plugins: {
       legend: { display: false },
       tooltip: {
-        backgroundColor: isDark ? '#1A1D27' : '#fff',
-        titleColor: isDark ? '#E8E6E0' : '#1A1714',
-        bodyColor:  isDark ? '#9A97A0' : '#6B6560',
-        borderColor:isDark ? '#2E3348' : '#E0DBD0',
+        backgroundColor: cssVar('--surface'),
+        titleColor: cssVar('--text'),
+        bodyColor:  cssVar('--text2'),
+        borderColor:cssVar('--border'),
         borderWidth: 1, padding: 10, cornerRadius: 8,
         callbacks: { label: ctx => ' ' + ctx.dataset.label + ': ' + fmtShortAxis(ctx.raw) },
       },
     },
     scales: {
-      x: { grid: { color: grid }, ticks: { color: tick, font: { size: 11 } } },
-      y: { grid: { color: grid }, ticks: { color: tick, font: { size: 11 }, callback: v => fmtShortAxis(v) } },
+      x: { grid: { color: grid }, ticks: { color: cssVar('--text3'), font: { size: 11 } } },
+      y: { grid: { color: grid }, ticks: { color: cssVar('--text3'), font: { size: 11 }, callback: v => fmtShortAxis(v) } },
     },
   };
 }

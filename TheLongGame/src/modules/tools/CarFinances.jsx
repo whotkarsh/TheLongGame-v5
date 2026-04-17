@@ -1,5 +1,6 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import ResetButton from '../../components/ResetButton';
+import ModulePDFExport from '../../components/ModulePDFExport';
 import { useIsMobile } from '../../hooks/useIsMobile';
 import { Bar } from 'react-chartjs-2';
 import { Chart as ChartJS, CategoryScale, LinearScale, BarElement, Tooltip } from 'chart.js';
@@ -10,7 +11,7 @@ import OnRoadCalc from '../../components/OnRoadCalc';
 import AnimatedNumber from '../../components/AnimatedNumber';
 import { fmtShort, fmtFull, calcEMI, lsGet, lsSet } from '../../utils/finance';
 import { useApp } from '../../hooks/useAppState';
-import { chartOpts } from '../../utils/chartHelpers';
+import { chartOpts, cssVar } from '../../utils/chartHelpers';
 
 ChartJS.register(CategoryScale, LinearScale, BarElement, Tooltip);
 
@@ -32,6 +33,7 @@ export default function CarFinances() {
 
   useEffect(() => setRawIncome(String(income)), [income]);
   useEffect(() => setRawPrice(String(price)),   [price]);
+  useEffect(() => { setIncome(lsGet('tlg_cf_income', 100000)); setPrice(lsGet('tlg_cf_price', 1000000)); setDown(20); setTenure(4); setRate(9); setFuel(5000); setIns(1000); setMaint(1500); }, [resetKey]);
 
   const downAmt      = price * down / 100;
   const loanAmt      = Math.max(0, price - downAmt);
@@ -53,7 +55,7 @@ export default function CarFinances() {
     labels: ['EMI', 'Fuel', 'Insurance', 'Maintenance'],
     datasets: [{
       label: 'Monthly Cost', data: [emi, fuel, ins, maint],
-      backgroundColor: ['rgba(27,58,107,0.75)','rgba(184,134,11,0.75)','rgba(42,140,122,0.75)','rgba(139,94,60,0.75)'],
+      backgroundColor: [cssVar('--navy'),cssVar('--gold'),cssVar('--green'),cssVar('--text2')],
       borderWidth: 0,
     }],
   };
@@ -72,7 +74,23 @@ export default function CarFinances() {
       />
       <div className="section-label">Your Numbers</div>
       <OnRoadCalc onResult={v => { setPrice(v); lsSet('tlg_cf_price', v); }} />
-      <div style={{ display:'flex', justifyContent:'flex-end', marginBottom:8 }}>
+      <div style={{ display:'flex', justifyContent:'flex-end', gap:8, marginBottom:8 }}>
+        <ModulePDFExport
+          moduleName="CarFinances"
+          accentColor="var(--gold)"
+          heroValue={fmtShort(emi)}
+          heroLabel="Monthly EMI"
+          inputs={[
+            { label: 'On-Road Price', value: fmtShort(price) },
+            { label: 'Down Payment', value: down + '%' },
+            { label: 'Loan Tenure', value: tenure + ' yrs' },
+            { label: 'Interest Rate', value: rate.toFixed(2) + '%' },
+          ]}
+          results={[
+            { label: 'Total Monthly Cost', value: fmtShort(totalMonthly), badge: r3pass ? '✓ Safe' : r3warn ? '⚠ High' : '✗ Over', badgeBg: r3pass ? 'rgba(42,140,122,0.15)' : r3warn ? 'rgba(184,134,11,0.15)' : 'rgba(192,57,43,0.15)', badgeColor: r3pass ? '#2a8c7a' : r3warn ? '#b8860b' : '#c0392b' },
+            { label: 'Total Interest Cost', value: fmtShort(totalInterest), color: '#6b6560' },
+          ]}
+        />
         <ResetButton
           keys={['tlg_cf_income', 'tlg_cf_price']}
           onReset={() => setResetKey(k => k + 1)}
@@ -83,36 +101,36 @@ export default function CarFinances() {
         <div className="card">
           <div className="card-title">◈ Monthly Take-Home Income</div>
           <div style={{ position:'relative',marginBottom:8 }}>
-            <span style={{ position:'absolute',left:12,top:'50%',transform:'translateY(-50%)',fontFamily:"'Space Mono',monospace",fontSize:14,color:'var(--text3)',pointerEvents:'none' }}>₹</span>
+            <span style={{ position:'absolute',left:12,top:'50%',transform:'translateY(-50%)',fontFamily:"var(--font-mono)",fontSize:14,color:'var(--text3)',pointerEvents:'none' }}>₹</span>
             <input type="number" value={rawIncome}
               onChange={e => setRawIncome(e.target.value)}
               onBlur={() => { const v=parseFloat(rawIncome); const val=isNaN(v)||v<0?income:v; setRawIncome(String(val)); setIncome(val); lsSet('tlg_cf_income',val); }}
               onKeyDown={e => { if(e.key==='Enter') e.target.blur(); }}
               inputMode="decimal"
-              style={{ width:'100%',fontFamily:"'Space Mono',monospace",fontSize:20,fontWeight:700,color:'var(--text)',background:'var(--surface2)',border:'1.5px solid var(--border)',borderRadius:'var(--r)',padding:'9px 14px 9px 32px',outline:'none',MozAppearance:'textfield' }} />
+              style={{ width:'100%',fontFamily:"var(--font-mono)",fontSize:20,fontWeight:700,color:'var(--text)',background:'var(--surface2)',border:'1.5px solid var(--border)',borderRadius:'var(--r)',padding:'9px 14px 9px 32px',outline:'none',MozAppearance:'textfield' }} />
           </div>
-          <div style={{ fontSize:'10.5px', color:'var(--text3)', marginBottom:8 }}>What lands in your account after tax, PF and NPS deductions.</div>
+          <div style={{ fontSize:11, color:'var(--text3)', marginBottom:8 }}>What lands in your account after tax, PF and NPS deductions.</div>
           <div style={{ display:'flex',gap:6,flexWrap:'wrap' }}>
             {[50000,75000,100000,150000,200000,300000].map(v=>(
-              <button key={v} onClick={()=>{setIncome(v);lsSet('tlg_cf_income',v);}} style={{ fontFamily:"'Space Mono',monospace",fontSize:'10.5px',padding:'4px 10px',borderRadius:20,border:`1px solid ${income===v?'var(--navy-border)':'var(--border)'}`,background:income===v?'var(--navy-light)':'var(--surface2)',color:income===v?'var(--navy)':'var(--text2)',cursor:'pointer' }}>{fmtShort(v)}</button>
+              <button key={v} onClick={()=>{setIncome(v);lsSet('tlg_cf_income',v);}} style={{ fontFamily:"var(--font-mono)",fontSize:'10.5px',padding:'4px 10px',borderRadius:20,border:`1px solid ${income===v?'var(--navy-border)':'var(--border)'}`,background:income===v?'var(--navy-light)':'var(--surface2)',color:income===v?'var(--navy)':'var(--text2)',cursor:'pointer' }}>{fmtShort(v)}</button>
             ))}
           </div>
         </div>
         <div className="card">
           <div className="card-title">◇ Car Price (On-Road)</div>
           <div style={{ position:'relative',marginBottom:8 }}>
-            <span style={{ position:'absolute',left:12,top:'50%',transform:'translateY(-50%)',fontFamily:"'Space Mono',monospace",fontSize:14,color:'var(--text3)',pointerEvents:'none' }}>₹</span>
+            <span style={{ position:'absolute',left:12,top:'50%',transform:'translateY(-50%)',fontFamily:"var(--font-mono)",fontSize:14,color:'var(--text3)',pointerEvents:'none' }}>₹</span>
             <input type="number" value={rawPrice}
               onChange={e => setRawPrice(e.target.value)}
               onBlur={() => { const v=parseFloat(rawPrice); const val=isNaN(v)||v<0?price:v; setRawPrice(String(val)); setPrice(val); lsSet('tlg_cf_price',val); }}
               onKeyDown={e => { if(e.key==='Enter') e.target.blur(); }}
               inputMode="decimal"
-              style={{ width:'100%',fontFamily:"'Space Mono',monospace",fontSize:20,fontWeight:700,color:'var(--text)',background:'var(--surface2)',border:'1.5px solid var(--border)',borderRadius:'var(--r)',padding:'9px 14px 9px 32px',outline:'none',MozAppearance:'textfield' }} />
+              style={{ width:'100%',fontFamily:"var(--font-mono)",fontSize:20,fontWeight:700,color:'var(--text)',background:'var(--surface2)',border:'1.5px solid var(--border)',borderRadius:'var(--r)',padding:'9px 14px 9px 32px',outline:'none',MozAppearance:'textfield' }} />
           </div>
-          <div style={{ fontSize:'10.5px', color:'var(--text3)', marginBottom:8 }}>On-road price including registration, insurance &amp; accessories.</div>
+          <div style={{ fontSize:11, color:'var(--text3)', marginBottom:8 }}>On-road price including registration, insurance &amp; accessories.</div>
           <div style={{ display:'flex',gap:6,flexWrap:'wrap' }}>
             {[500000,800000,1200000,2000000,3000000,5000000].map(v=>(
-              <button key={v} onClick={()=>setPrice(v)} style={{ fontFamily:"'Space Mono',monospace",fontSize:'10.5px',padding:'4px 10px',borderRadius:20,border:`1px solid ${price===v?'var(--navy-border)':'var(--border)'}`,background:price===v?'var(--navy-light)':'var(--surface2)',color:price===v?'var(--navy)':'var(--text2)',cursor:'pointer' }}>{fmtShort(v)}</button>
+              <button key={v} onClick={()=>setPrice(v)} style={{ fontFamily:"var(--font-mono)",fontSize:'10.5px',padding:'4px 10px',borderRadius:20,border:`1px solid ${price===v?'var(--navy-border)':'var(--border)'}`,background:price===v?'var(--navy-light)':'var(--surface2)',color:price===v?'var(--navy)':'var(--text2)',cursor:'pointer' }}>{fmtShort(v)}</button>
             ))}
           </div>
         </div>
@@ -126,27 +144,6 @@ export default function CarFinances() {
           <SliderControl label="Interest Rate (% p.a.)" min={6} max={20} step={0.5} value={rate} onChange={setRate} suffix="%" sliderClass="red-slider" />
         </div>
         <div style={{ fontSize:11,color:'var(--text3)',marginTop:4 }}>Loan: {fmtShort(loanAmt)} · EMI: {fmtShort(emi)}/mo · Total interest: {fmtShort(totalInterest)}</div>
-      </div>
-
-      {/* Scorecard */}
-      <div className="section-label" style={{ marginBottom:14 }}>The 20-4-10 Verdict ✦</div>
-      <div style={{ display:'grid',gridTemplateColumns:isMobile?'1fr':'repeat(3,1fr)',gap:14,marginBottom:18 }}>
-        {[
-          { rule:'20% Down',       state:r1pass?'pass':'fail',         verdict:r1pass?'Passes ✓':'Fails ✗',          actual:`${down}% down payment`,              target:'Minimum: 20% of car price' },
-          { rule:'4-Year Max',     state:r2pass?'pass':'fail',         verdict:r2pass?'Passes ✓':'Fails ✗',          actual:`${tenure} year${tenure===1?'':'s'}`,   target:'Maximum: 4 years (48 EMIs)' },
-          { rule:'10% of Income',  state:r3pass?'pass':r3warn?'warn':'fail', verdict:r3pass?'Passes ✓':r3warn?'Close ≈':'Fails ✗', actual:`${rule10pct.toFixed(0)}% of take-home`, target:`Max: 10% (${fmtShort(budget10pct)}/mo)` },
-        ].map((r,i)=>{
-          const c={pass:'var(--green)',warn:'var(--gold)',fail:'var(--red)'};
-          const bg={pass:'var(--green-dim)',warn:'var(--gold-dim)',fail:'var(--red-dim)'};
-          const br={pass:'var(--green-border)',warn:'var(--gold-border-soft)',fail:'var(--red-border)'};
-          return(<div key={i} style={{ borderRadius:'var(--r)',padding:'18px 16px 16px',border:`1.5px solid ${br[r.state]}`,background:bg[r.state],position:'relative',overflow:'hidden' }}>
-            <div style={{ position:'absolute',top:0,left:0,right:0,height:3,background:c[r.state] }} />
-            <div style={{ fontSize:11,fontWeight:700,textTransform:'uppercase',letterSpacing:'0.5px',color:c[r.state],marginBottom:6 }}>{r.rule}</div>
-            <div style={{ fontFamily:"'Syne',sans-serif",fontSize:18,fontWeight:800,color:'var(--text)',marginBottom:6 }}>{r.verdict}</div>
-            <div style={{ fontFamily:"'Space Mono',monospace",fontSize:13,color:'var(--text2)',marginBottom:4 }}>{r.actual}</div>
-            <div style={{ fontSize:'10.5px',color:'var(--text3)' }}>{r.target}</div>
-          </div>);
-        })}
       </div>
 
       <div className="grid2" style={{ marginBottom:18 }}>
@@ -163,8 +160,8 @@ export default function CarFinances() {
               <div style={{ display:'flex',alignItems:'center',gap:10,marginBottom:4 }}>
                 <div style={{ width:9,height:9,borderRadius:2,background:item.color,flexShrink:0 }} />
                 <span style={{ fontSize:12.5,color:'var(--text2)',flex:1 }}>{item.label}</span>
-                <span style={{ fontFamily:"'Space Mono',monospace",fontSize:'10.5px',color:'var(--text3)' }}>{pct.toFixed(0)}%</span>
-                <span style={{ fontFamily:"'Space Mono',monospace",fontSize:12,color:'var(--text)' }}>{fmtFull(item.amt)}</span>
+                <span style={{ fontFamily:"var(--font-mono)",fontSize:11,color:'var(--text3)' }}>{pct.toFixed(0)}%</span>
+                <span style={{ fontFamily:"var(--font-mono)",fontSize:13,color:'var(--text)' }}>{fmtFull(item.amt)}</span>
               </div>
               <div style={{ background:'var(--surface2)',borderRadius:3,height:5 }}>
                 <div style={{ height:5,borderRadius:3,background:item.color,width:pct+'%',transition:'width .4s' }} />
@@ -173,7 +170,7 @@ export default function CarFinances() {
           })}
           <div style={{ display:'flex',justifyContent:'space-between',marginTop:14,paddingTop:12,borderTop:'1px solid var(--border)',fontSize:13,fontWeight:500 }}>
             <span style={{ color:'var(--text2)' }}>Total Monthly</span>
-            <span style={{ fontFamily:"'Space Mono',monospace",fontSize:16,fontWeight:500,color:r3pass?'var(--green)':'var(--red)' }}>{fmtFull(totalMonthly)}/mo</span>
+            <span style={{ fontFamily:"var(--font-mono)",fontSize:16,fontWeight:500,color:r3pass?'var(--green)':'var(--red)' }}>{fmtFull(totalMonthly)}/mo</span>
           </div>
           <div style={{ background:'var(--surface2)',borderRadius:3,height:6,overflow:'hidden',marginTop:8 }}>
             <div style={{ height:6,borderRadius:3,background:r3pass?'var(--green)':'var(--red)',width:Math.min(110,rule10pct)+'%',opacity:0.65,transition:'width .4s' }} />
@@ -191,6 +188,27 @@ export default function CarFinances() {
         </div>
       </div>
 
+      {/* Scorecard */}
+      <div className="section-label" style={{ marginBottom:14 }}>The 20-4-10 Verdict ✦</div>
+      <div style={{ display:'grid',gridTemplateColumns:isMobile?'1fr':'repeat(3,1fr)',gap:14,marginBottom:18 }}>
+        {[
+          { rule:'20% Down',       state:r1pass?'pass':'fail',         verdict:r1pass?'Passes ✓':'Fails ✗',          actual:`${down}% down payment`,              target:'Minimum: 20% of car price' },
+          { rule:'4-Year Max',     state:r2pass?'pass':'fail',         verdict:r2pass?'Passes ✓':'Fails ✗',          actual:`${tenure} year${tenure===1?'':'s'}`,   target:'Maximum: 4 years (48 EMIs)' },
+          { rule:'10% of Income',  state:r3pass?'pass':r3warn?'warn':'fail', verdict:r3pass?'Passes ✓':r3warn?'Close ≈':'Fails ✗', actual:`${rule10pct.toFixed(0)}% of take-home`, target:`Max: 10% (${fmtShort(budget10pct)}/mo)` },
+        ].map((r,i)=>{
+          const c={pass:'var(--green)',warn:'var(--gold)',fail:'var(--red)'};
+          const bg={pass:'var(--green-dim)',warn:'var(--gold-dim)',fail:'var(--red-dim)'};
+          const br={pass:'var(--green-border)',warn:'var(--gold-border-soft)',fail:'var(--red-border)'};
+          return(<div key={i} style={{ borderRadius:'var(--r)',padding:'18px 16px 16px',border:`1.5px solid ${br[r.state]}`,background:bg[r.state],position:'relative',overflow:'hidden' }}>
+            <div style={{ position:'absolute',top:0,left:0,right:0,height:3,background:c[r.state] }} />
+            <div style={{ fontSize:11,fontWeight:700,textTransform:'uppercase',letterSpacing:'0.5px',color:c[r.state],marginBottom:6 }}>{r.rule}</div>
+            <div style={{ fontFamily:"var(--font-display)",fontSize:18,fontWeight:800,color:'var(--text)',marginBottom:6 }}>{r.verdict}</div>
+            <div style={{ fontFamily:"var(--font-mono)",fontSize:13,color:'var(--text2)',marginBottom:4 }}>{r.actual}</div>
+            <div style={{ fontSize:11,color:'var(--text3)' }}>{r.target}</div>
+          </div>);
+        })}
+      </div>
+
       {loanAmt > 0 && (
         <div className="card" style={{ marginBottom:18 }}>
           <div className="card-title">Loan Amortisation Schedule</div>
@@ -205,21 +223,13 @@ export default function CarFinances() {
           ? emiBudget * (Math.pow(1 + rate/12/100, tenure*12) - 1) / ((rate/12/100) * Math.pow(1 + rate/12/100, tenure*12))
           : emiBudget * tenure * 12;
         const maxPrice2010 = maxLoan / 0.80;
-        const maxPrice110  = income * 12 / 10;
         return (
           <div style={{ marginBottom:18 }}>
             <div className="section-label">What Can You Actually Afford?</div>
-            <div style={{ display:'grid', gridTemplateColumns:isMobile?'1fr':'1fr 1fr', gap:14 }}>
-              <div style={{ borderRadius:'var(--r)', padding:'16px 18px', border:'1.5px solid var(--navy-border)', background:'var(--navy-dim)' }}>
-                <div style={{ fontSize:10, fontWeight:600, textTransform:'uppercase', letterSpacing:'0.8px', color:'var(--navy)', marginBottom:6 }}>20-4-10 Rule — Max Car Price</div>
-                <div style={{ fontFamily:"'Space Mono',monospace", fontSize:22, fontWeight:700, color:'var(--navy)', lineHeight:1, marginBottom:6 }}>{fmtShort(maxPrice2010)}</div>
-                <div style={{ fontSize:'11.5px', color:'var(--text2)', lineHeight:1.5 }}>Based on 10% income budget, 20% down, {tenure}-yr loan at {rate}%. Running costs of {fmtShort(running)}/mo assumed.</div>
-              </div>
-              <div style={{ borderRadius:'var(--r)', padding:'16px 18px', border:'1.5px solid var(--border)', background:'var(--surface)' }}>
-                <div style={{ fontSize:10, fontWeight:600, textTransform:'uppercase', letterSpacing:'0.8px', color:'var(--text3)', marginBottom:6 }}>1/10th Rule (Ramit Sethi)</div>
-                <div style={{ fontFamily:"'Space Mono',monospace", fontSize:22, fontWeight:700, color:'var(--text)', lineHeight:1, marginBottom:6 }}>{fmtShort(maxPrice110)}</div>
-                <div style={{ fontSize:'11.5px', color:'var(--text2)', lineHeight:1.5 }}>Simple ceiling: car price ≤ 1/10 of annual take-home. Use as a quick sanity check alongside 20-4-10.</div>
-              </div>
+            <div style={{ borderRadius:'var(--r)', padding:'16px 18px', border:'1.5px solid var(--navy-border)', background:'var(--navy-dim)' }}>
+              <div style={{ fontSize:10, fontWeight:600, textTransform:'uppercase', letterSpacing:'0.8px', color:'var(--navy)', marginBottom:6 }}>20-4-10 Rule — Max Car Price</div>
+              <div style={{ fontFamily:"var(--font-mono)", fontSize:22, fontWeight:700, color:'var(--navy)', lineHeight:1, marginBottom:6 }}>{fmtShort(maxPrice2010)}</div>
+              <div style={{ fontSize:'11.5px', color:'var(--text2)', lineHeight:1.5 }}>Based on 10% income budget, 20% down, {tenure}-yr loan at {rate}%. Running costs of {fmtShort(running)}/mo assumed.</div>
             </div>
           </div>
         );
@@ -267,7 +277,7 @@ export default function CarFinances() {
         const runningTotal  = running * 12 * tcoYears;
         const depreciation  = price * 0.50; // ~50% value lost in 5 yrs
         const resaleValue   = price - depreciation;
-        const tco           = totalEMI + totalInterest + runningTotal + depreciation;
+        const tco           = totalEMI + runningTotal + depreciation;
         const tcoPerMonth   = Math.round(tco / (tcoYears * 12));
         const tcoPerKm      = Math.round(tco / 60000); // ~12,000 km/yr avg
 

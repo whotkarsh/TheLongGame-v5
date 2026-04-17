@@ -6,24 +6,24 @@ import { fmtShort, sipFV, stepUpSipFV, lsGet } from '../utils/finance';
 function Stat({ label, value, color }) {
   return (
     <div style={{ display:'flex', justifyContent:'space-between', alignItems:'baseline', padding:'5px 0' }}>
-      <span style={{ fontSize:11.5, color:'#9E9890' }}>{label}</span>
-      <span style={{ fontFamily:"'Space Mono',monospace", fontSize:12, fontWeight:500, color: color || '#1A1714' }}>{value}</span>
+      <span style={{ fontSize:11.5, color:'var(--text3)' }}>{label}</span>
+      <span style={{ fontFamily:"var(--font-mono)", fontSize:13, fontWeight:500, color: color || 'var(--text)' }}>{value}</span>
     </div>
   );
 }
 
 function Divider() {
-  return <div style={{ height:'0.5px', background:'#F0EDE6', margin:'12px 0' }} />;
+  return <div style={{ height:'0.5px', background:'var(--border-light)', margin:'12px 0' }} />;
 }
 
 function CardShell({ accent, title, children, date }) {
   return (
-    <div style={{ fontFamily:"'DM Sans',sans-serif", background:'#fff', width:400, borderRadius:16, overflow:'hidden', boxShadow:'0 4px 24px rgba(0,0,0,0.12)', display:'flex', flexDirection:'column', flexShrink:0 }}>
+    <div style={{ fontFamily:"var(--font-body)", background:'var(--surface)', width:400, borderRadius:16, overflow:'hidden', boxShadow:'0 4px 24px rgba(0,0,0,0.12)', display:'flex', flexDirection:'column', flexShrink:0 }}>
       <div style={{ height:5, background:accent }} />
       <div style={{ padding:'22px 22px 16px', flex:1 }}>{children}</div>
-      <div style={{ borderTop:'0.5px solid #F0EDE6', padding:'10px 22px', display:'flex', justifyContent:'space-between', alignItems:'center' }}>
-        <span style={{ fontSize:9.5, color:'#C8C4BC', letterSpacing:'0.3px' }}>{date} · FY 2025–26</span>
-        <span style={{ fontSize:9.5, color:'#C8C4BC', letterSpacing:'0.3px' }}>The Long Game ∞</span>
+      <div style={{ borderTop:'0.5px solid var(--border-light)', padding:'10px 22px', display:'flex', justifyContent:'space-between', alignItems:'center' }}>
+        <span style={{ fontSize:9.5, color:'var(--text3)', letterSpacing:'0.3px' }}>{date} · FY 2025–26</span>
+        <span style={{ fontSize:9.5, color:'var(--text3)', letterSpacing:'0.3px' }}>The Long Game ∞</span>
       </div>
     </div>
   );
@@ -32,8 +32,8 @@ function CardShell({ accent, title, children, date }) {
 function Hero({ value, color, sub }) {
   return (
     <div style={{ marginBottom:14 }}>
-      <div style={{ fontFamily:"'Space Mono',monospace", fontSize:34, fontWeight:500, color: color||'#1B3A6B', lineHeight:1, margin:'4px 0 3px' }}>{value}</div>
-      <div style={{ fontSize:11, color:'#9E9890' }}>{sub}</div>
+      <div style={{ fontFamily:"var(--font-mono)", fontSize:34, fontWeight:500, color: color||'var(--navy)', lineHeight:1, margin:'4px 0 3px' }}>{value}</div>
+      <div style={{ fontSize:11, color:'var(--text3)' }}>{sub}</div>
     </div>
   );
 }
@@ -49,11 +49,11 @@ function Tag({ text, bg, color }) {
 function AllocBar({ label, pct, color }) {
   return (
     <div style={{ marginBottom:10 }}>
-      <div style={{ display:'flex', justifyContent:'space-between', fontSize:10.5, color:'#6B6560', marginBottom:4 }}>
+      <div style={{ display:'flex', justifyContent:'space-between', fontSize:10.5, color:'var(--text2)', marginBottom:4 }}>
         <span>{label}</span>
-        <span style={{ fontFamily:"'Space Mono',monospace" }}>{pct}%</span>
+        <span style={{ fontFamily:"var(--font-mono)" }}>{pct}%</span>
       </div>
-      <div style={{ background:'#F0EDE6', borderRadius:2, height:4 }}>
+      <div style={{ background:'var(--border-light)', borderRadius:2, height:4 }}>
         <div style={{ width:pct+'%', height:4, borderRadius:2, background:color }} />
       </div>
     </div>
@@ -76,16 +76,16 @@ function CardPortfolio({ allocs, date }) {
   const realC    = corpus / Math.pow(1.06, yrs);
 
   const groups = [
-    { label:'Equity',        color:'#1B3A6B' },
-    { label:'Precious Metals', color:'#C4860A' },
-    { label:'Debt / Quasi-Debt', color:'#7B9E7B' },
+    { label:'Equity',        color:'var(--navy)' },
+    { label:'Precious Metals', color:'var(--gold)' },
+    { label:'Debt / Quasi-Debt', color:'var(--green)' },
   ];
 
   return (
-    <CardShell accent="#1B3A6B" date={date}>
-      <div style={{ fontSize:10, fontWeight:500, textTransform:'uppercase', letterSpacing:'0.8px', color:'#9E9890', marginBottom:5 }}>Here's where you land</div>
-      <Hero value={fmtShort(corpus)} color="#1B3A6B" sub={`projected corpus · ${yrs} years`} />
-      <Tag text={`${fmtShort(sip)} / month · ${(cagr*100).toFixed(1)}% CAGR`} bg="#EEF3FB" color="#1B3A6B" />
+    <CardShell accent="var(--navy)" date={date}>
+      <div style={{ fontSize:11, fontWeight:500, textTransform:'uppercase', letterSpacing:'0.8px', color:'var(--text3)', marginBottom:5 }}>Here's where you land</div>
+      <Hero value={fmtShort(corpus)} color="var(--navy)" sub={`projected corpus · ${yrs} years`} />
+      <Tag text={`${fmtShort(sip)} / month · ${(cagr*100).toFixed(1)}% CAGR`} bg="var(--navy-light)" color="var(--navy)" />
 
       {groups.map(g => {
         const pct = allocs.filter(f => f.group === g.label).reduce((s,f) => s+f.pct, 0);
@@ -94,9 +94,9 @@ function CardPortfolio({ allocs, date }) {
 
       <Divider />
       <Stat label="Total invested"        value={fmtShort(invested)} />
-      <Stat label="Wealth multiple"       value={mult.toFixed(2)+'×'}       color="#C4860A" />
-      <Stat label="Nominal CAGR"          value={(cagr*100).toFixed(1)+'%'} color="#2A8C7A" />
-      <Stat label="Real corpus (6% infl)" value={fmtShort(realC)}           color="#9E9890" />
+      <Stat label="Wealth multiple"       value={mult.toFixed(2)+'×'}       color="var(--gold)" />
+      <Stat label="Nominal CAGR"          value={(cagr*100).toFixed(1)+'%'} color="var(--green)" />
+      <Stat label="Real corpus (6% infl)" value={fmtShort(realC)}           color="var(--text3)" />
     </CardShell>
   );
 }
@@ -122,25 +122,25 @@ function CardNPS({ date }) {
   const taxSave = Math.round(Math.min(basic*(nps.newRegime?0.14:0.10)*12, 500000) * 0.30);
 
   return (
-    <CardShell accent="#0F6E56" date={date}>
-      <div style={{ fontSize:10, fontWeight:500, textTransform:'uppercase', letterSpacing:'0.8px', color:'#9E9890', marginBottom:5 }}>Life after the last salary</div>
-      <Hero value={fmtShort(corpus)} color="#0F6E56" sub={`NPS corpus at age ${retire} · ${yrs} yrs`} />
-      <Tag text="80CCD(2) · Employer contribution" bg="#E1F5EE" color="#0F6E56" />
+    <CardShell accent="var(--green)" date={date}>
+      <div style={{ fontSize:11, fontWeight:500, textTransform:'uppercase', letterSpacing:'0.8px', color:'var(--text3)', marginBottom:5 }}>Life after the last salary</div>
+      <Hero value={fmtShort(corpus)} color="var(--green)" sub={`NPS corpus at age ${retire} · ${yrs} yrs`} />
+      <Tag text="80CCD(2) · Employer contribution" bg="var(--green-dim)" color="var(--green)" />
 
       {corpus > 1200000 && (
         <>
-          <AllocBar label="Tax-free lump (60%)"      pct={60} color="#2A8C7A" />
-          <AllocBar label="Taxable lump (20%)"       pct={20} color="#C0392B" />
-          <AllocBar label="Annuity — lifelong pension" pct={20} color="#B8860B" />
+          <AllocBar label="Tax-free lump (60%)"      pct={60} color="var(--green)" />
+          <AllocBar label="Taxable lump (20%)"       pct={20} color="var(--red)" />
+          <AllocBar label="Annuity — lifelong pension" pct={20} color="var(--gold)" />
         </>
       )}
 
       <Divider />
-      <Stat label="Tax-free lump sum"         value={fmtShort(lump)}         color="#2A8C7A" />
-      <Stat label="Monthly pension (lifelong)" value={pension>0?fmtShort(pension)+'/mo':'—'} color="#B8860B" />
+      <Stat label="Tax-free lump sum"         value={fmtShort(lump)}         color="var(--green)" />
+      <Stat label="Monthly pension (lifelong)" value={pension>0?fmtShort(pension)+'/mo':'—'} color="var(--gold)" />
       <Stat label="Your NPS contribution"      value={fmtShort(contrib)+'/mo'} />
-      <Stat label="Annual tax saving 80CCD"    value={fmtShort(taxSave)+'/yr'} color="#0F6E56" />
-      <Stat label="Career tax saved"           value={fmtShort(taxSave*yrs)}   color="#0F6E56" />
+      <Stat label="Annual tax saving 80CCD"    value={fmtShort(taxSave)+'/yr'} color="var(--green)" />
+      <Stat label="Career tax saved"           value={fmtShort(taxSave*yrs)}   color="var(--green)" />
     </CardShell>
   );
 }
@@ -171,26 +171,26 @@ function CardFIRE({ date }) {
   const mFat    = monthsToFIRE(corpus, sip, ret, fatT);
 
   return (
-    <CardShell accent="#8B5E3C" date={date}>
-      <div style={{ fontSize:10, fontWeight:500, textTransform:'uppercase', letterSpacing:'0.8px', color:'#9E9890', marginBottom:5 }}>Financial Independence</div>
+    <CardShell accent="var(--gold)" date={date}>
+      <div style={{ fontSize:11, fontWeight:500, textTransform:'uppercase', letterSpacing:'0.8px', color:'var(--text3)', marginBottom:5 }}>Financial Independence</div>
       {fireAge ? (
         <>
-          <div style={{ fontFamily:"'Space Mono',monospace", fontSize:52, fontWeight:700, color:'#8B5E3C', lineHeight:1, margin:'4px 0 3px' }}>{fireAge}</div>
-          <div style={{ fontSize:11, color:'#9E9890', marginBottom:14 }}>FIRE age · {fireYr} · in {Math.floor((months||0)/12)}yr {(months||0)%12}mo</div>
+          <div style={{ fontFamily:"var(--font-mono)", fontSize:52, fontWeight:700, color:'var(--gold)', lineHeight:1, margin:'4px 0 3px' }}>{fireAge}</div>
+          <div style={{ fontSize:11, color:'var(--text3)', marginBottom:14 }}>FIRE age · {fireYr} · in {Math.floor((months||0)/12)}yr {(months||0)%12}mo</div>
         </>
       ) : (
-        <Hero value=">40yr" color="#8B5E3C" sub="FIRE not reached at current SIP/return" />
+        <Hero value=">40yr" color="var(--gold)" sub="FIRE not reached at current SIP/return" />
       )}
-      <Tag text={`${swr}% SWR · ${fmtShort(target)} target`} bg="rgba(139,94,60,0.12)" color="#8B5E3C" />
+      <Tag text={`${swr}% SWR · ${fmtShort(target)} target`} bg="var(--gold-dim)" color="var(--gold)" />
 
       <Divider />
       <Stat label="Monthly expenses"  value={fmtShort(exp)+'/mo'} />
-      <Stat label="FIRE target"       value={fmtShort(target)} color="#8B5E3C" />
+      <Stat label="FIRE target"       value={fmtShort(target)} color="var(--gold)" />
       <Stat label="Current corpus"    value={fmtShort(corpus)} />
       <Stat label="Monthly SIP"       value={fmtShort(sip)+'/mo'} />
       <Divider />
       <Stat label="Lean FIRE (70%)"    value={mLean!==null?`Age ${age+Math.floor(mLean/12)}`:'>40yr'} />
-      <Stat label="Regular FIRE"       value={fireAge?`Age ${fireAge}`:'>40yr'} color="#8B5E3C" />
+      <Stat label="Regular FIRE"       value={fireAge?`Age ${fireAge}`:'>40yr'} color="var(--gold)" />
       <Stat label="Fat FIRE (150%)"    value={mFat!==null?`Age ${age+Math.floor(mFat/12)}`:'>40yr'} />
     </CardShell>
   );
@@ -207,14 +207,14 @@ function CardGoal({ date }) {
   const reqSIP = r > 0 ? inflated / (((Math.pow(1+r,n)-1)/r)*(1+r)) : inflated/(n);
 
   return (
-    <CardShell accent="#6B48A0" date={date}>
-      <div style={{ fontSize:10, fontWeight:500, textTransform:'uppercase', letterSpacing:'0.8px', color:'#9E9890', marginBottom:5 }}>Goal-based planning</div>
-      <Hero value={fmtShort(inflated)} color="#6B48A0" sub={`inflation-adjusted target · ${years} years`} />
-      <Tag text={`${(cagr*100).toFixed(1)}% CAGR · ${years}yr horizon`} bg="rgba(107,72,160,0.12)" color="#6B48A0" />
+    <CardShell accent="var(--indigo)" date={date}>
+      <div style={{ fontSize:11, fontWeight:500, textTransform:'uppercase', letterSpacing:'0.8px', color:'var(--text3)', marginBottom:5 }}>Goal-based planning</div>
+      <Hero value={fmtShort(inflated)} color="var(--indigo)" sub={`inflation-adjusted target · ${years} years`} />
+      <Tag text={`${(cagr*100).toFixed(1)}% CAGR · ${years}yr horizon`} bg="var(--indigo-dim)" color="var(--indigo)" />
       <Divider />
       <Stat label="Goal target (nominal)"   value={fmtShort(target)} />
-      <Stat label="Inflation-adjusted"      value={fmtShort(inflated)} color="#6B48A0" />
-      <Stat label="Required SIP"            value={fmtShort(reqSIP)+'/mo'} color="#6B48A0" />
+      <Stat label="Inflation-adjusted"      value={fmtShort(inflated)} color="var(--indigo)" />
+      <Stat label="Required SIP"            value={fmtShort(reqSIP)+'/mo'} color="var(--indigo)" />
       <Stat label="Total to invest"         value={fmtShort(reqSIP*12*years)} />
       <Stat label="Corpus at maturity"      value={fmtShort(sipFV(reqSIP,cagr,years))} />
     </CardShell>
@@ -247,25 +247,25 @@ function CardDebt({ date }) {
   const avgRate = total>0 ? debts.reduce((s,d)=>s+(d.rate||0)*(d.balance||0),0)/total : 0;
 
   if (!debts.length||total<=0) return (
-    <CardShell accent="#C0392B" date={date}>
-      <div style={{ fontSize:10,fontWeight:500,textTransform:'uppercase',letterSpacing:'0.8px',color:'#9E9890',marginBottom:5 }}>Debt strategies</div>
-      <div style={{ fontSize:14,color:'#9E9890',padding:'20px 0' }}>No debts entered yet.</div>
+    <CardShell accent="var(--red)" date={date}>
+      <div style={{ fontSize:11,fontWeight:500,textTransform:'uppercase',letterSpacing:'0.8px',color:'var(--text3)',marginBottom:5 }}>Debt strategies</div>
+      <div style={{ fontSize:14,color:'var(--text3)',padding:'20px 0' }}>No debts entered yet.</div>
     </CardShell>
   );
 
   return (
-    <CardShell accent="#C0392B" date={date}>
-      <div style={{ fontSize:10, fontWeight:500, textTransform:'uppercase', letterSpacing:'0.8px', color:'#9E9890', marginBottom:5 }}>Debt strategy — Avalanche</div>
-      <Hero value={fmtShort(total)} color="#C0392B" sub={`total outstanding · ${debts.length} account${debts.length===1?'':'s'}`} />
-      <Tag text={`avg ${avgRate.toFixed(1)}% rate · avalanche method`} bg="rgba(192,57,43,0.12)" color="#C0392B" />
+    <CardShell accent="var(--red)" date={date}>
+      <div style={{ fontSize:11, fontWeight:500, textTransform:'uppercase', letterSpacing:'0.8px', color:'var(--text3)', marginBottom:5 }}>Debt strategy — Avalanche</div>
+      <Hero value={fmtShort(total)} color="var(--red)" sub={`total outstanding · ${debts.length} account${debts.length===1?'':'s'}`} />
+      <Tag text={`avg ${avgRate.toFixed(1)}% rate · avalanche method`} bg="var(--red-dim)" color="var(--red)" />
       <Divider />
       {debts.slice(0,4).map((d,i)=>(
         <Stat key={i} label={d.name} value={fmtShort(d.balance||0)+` @ ${d.rate||0}%`} />
       ))}
       <Divider />
       <Stat label="Min monthly payments" value={fmtShort(minSum)+'/mo'} />
-      <Stat label="Debt-free in"         value={months?`${Math.floor(months/12)}yr ${months%12}mo`:'—'} color="#C0392B" />
-      <Stat label="Total interest"       value={fmtShort(totalInt)} color="#C0392B" />
+      <Stat label="Debt-free in"         value={months?`${Math.floor(months/12)}yr ${months%12}mo`:'—'} color="var(--red)" />
+      <Stat label="Total interest"       value={fmtShort(totalInt)} color="var(--red)" />
     </CardShell>
   );
 }
@@ -317,7 +317,7 @@ export default function SnapshotModal({ onClose }) {
         {/* Header */}
         <div style={{ padding:'20px 24px 0', display:'flex', justifyContent:'space-between', alignItems:'center' }}>
           <div>
-            <div style={{ fontFamily:"'Syne',sans-serif", fontSize:16, fontWeight:800 }}>Show Me The Money ✦</div>
+            <div style={{ fontFamily:"var(--font-display)", fontSize:16, fontWeight:800 }}>Show Me The Money ✦</div>
             <div style={{ fontSize:11, color:'var(--text3)', marginTop:2 }}>Shareable snapshot cards for each planner</div>
           </div>
           <button onClick={onClose} style={{ background:'none', border:'none', fontSize:20, cursor:'pointer', color:'var(--text3)', lineHeight:1, padding:'0 4px' }}>×</button>
@@ -327,7 +327,7 @@ export default function SnapshotModal({ onClose }) {
         <div style={{ padding:'14px 24px 0', display:'flex', gap:6, flexWrap:'wrap' }}>
           {SHEETS.map(s => (
             <button key={s.id} onClick={()=>setActive(s.id)}
-              style={{ fontFamily:"'DM Sans',sans-serif", fontSize:12, fontWeight:500, padding:'6px 14px', borderRadius:20, border:`1px solid ${active===s.id?'var(--navy-border)':'var(--border)'}`, background:active===s.id?'var(--navy-light)':'var(--surface2)', color:active===s.id?'var(--navy)':'var(--text2)', cursor:'pointer', transition:'all .15s', display:'flex', alignItems:'center', gap:5 }}>
+              style={{ fontFamily:"var(--font-body)", fontSize:13, fontWeight:500, padding:'6px 14px', borderRadius:20, border:`1px solid ${active===s.id?'var(--navy-border)':'var(--border)'}`, background:active===s.id?'var(--navy-light)':'var(--surface2)', color:active===s.id?'var(--navy)':'var(--text2)', cursor:'pointer', transition:'all .15s', display:'flex', alignItems:'center', gap:5 }}>
               <span style={{ fontSize:11 }}>{s.icon}</span>{s.label}
             </button>
           ))}
@@ -343,7 +343,7 @@ export default function SnapshotModal({ onClose }) {
         {/* Actions */}
         <div style={{ padding:'0 24px 20px', display:'flex', gap:10 }}>
           <button onClick={downloadPNG}
-            style={{ flex:1, fontFamily:"'DM Sans',sans-serif", fontSize:13, fontWeight:600, padding:'10px 20px', borderRadius:9, border:'none', background:'var(--navy)', color:'#fff', cursor:'pointer', display:'flex', alignItems:'center', justifyContent:'center', gap:7 }}>
+            style={{ flex:1, fontFamily:"var(--font-body)", fontSize:13, fontWeight:600, padding:'10px 20px', borderRadius:9, border:'none', background:'var(--navy)', color:'var(--navy-text)', cursor:'pointer', display:'flex', alignItems:'center', justifyContent:'center', gap:7 }}>
             <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M7 1v8M7 9l-3-3M7 9l3-3M1 11v1a1 1 0 001 1h10a1 1 0 001-1v-1" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round"/></svg>
             Download PNG
           </button>

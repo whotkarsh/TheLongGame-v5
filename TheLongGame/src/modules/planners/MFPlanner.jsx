@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import ResetButton from '../../components/ResetButton';
+import ModulePDFExport from '../../components/ModulePDFExport';
 import { useIsMobile } from '../../hooks/useIsMobile';
 import { Line, Bar } from 'react-chartjs-2';
 import {
@@ -12,6 +13,7 @@ import ConceptCard from '../../components/ConceptCard';
 import { useApp } from '../../hooks/useAppState';
 import AnimatedNumber from '../../components/AnimatedNumber';
 import { fmtShort, fmtFull, sipFV, stepUpSipFV, lsGet, lsSet, computeSipXIRR } from '../../utils/finance';
+import { cssVar } from '../../utils/chartHelpers';
 
 ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, BarElement, Title, Tooltip, Legend, Filler);
 
@@ -32,9 +34,12 @@ function loadSaved() {
 export default function MFPlanner() {
   const [resetKey, setResetKey] = React.useState(0);
   const isMobile = useIsMobile();
-  const { allocs, updateAlloc, globalSlabRate, setGlobalSlabRate, regime } = useApp();
+  const { allocs, updateAlloc, globalSlabRate, setGlobalSlabRate, regime, theme } = useApp();
+  const isDark = theme === 'dark';
   const [p, setP] = useState(loadSaved);
   const [activeTab, setActiveTab] = useState(p.activeTab || 'growth');
+
+  useEffect(() => { setP(loadSaved()); setActiveTab('growth'); }, [resetKey]);
 
   const set = useCallback((key, val) => {
     setP(prev => {
@@ -122,20 +127,21 @@ export default function MFPlanner() {
   const growthChartData = {
     labels: growthLabels,
     datasets: [
-      { label: 'Amount Invested', data: investedData, borderColor: '#1B3A6B', backgroundColor: 'rgba(27,58,107,0.07)', borderWidth: 2, fill: true, tension: 0.3, pointRadius: 0 },
-      { label: 'Flat SIP Corpus', data: flatData, borderColor: '#3A8FBF', backgroundColor: 'transparent', borderWidth: 2, fill: false, tension: 0.3, pointRadius: 0 },
-      { label: 'Step-Up Corpus', data: stepUpData, borderColor: '#C4860A', backgroundColor: 'transparent', borderWidth: 2.5, fill: false, tension: 0.3, pointRadius: 0 },
-      ...(p.inflationOn ? [{ label: 'Real Value', data: realData, borderColor: '#2A8C7A', borderWidth: 2, borderDash: [5, 4], fill: false, tension: 0.3, pointRadius: 0 }] : []),
+      { label: 'Amount Invested', data: investedData, borderColor: cssVar('--navy'), backgroundColor: cssVar('--navy-dim'), borderWidth: 2, fill: true, tension: 0.3, pointRadius: 0 },
+      { label: 'Flat SIP Corpus', data: flatData, borderColor: cssVar('--indigo'), backgroundColor: 'transparent', borderWidth: 2, fill: false, tension: 0.3, pointRadius: 0 },
+      { label: 'Step-Up Corpus', data: stepUpData, borderColor: cssVar('--gold'), backgroundColor: 'transparent', borderWidth: 2.5, fill: false, tension: 0.3, pointRadius: 0 },
+      ...(p.inflationOn ? [{ label: 'Real Value', data: realData, borderColor: cssVar('--green'), borderWidth: 2, borderDash: [5, 4], fill: false, tension: 0.3, pointRadius: 0 }] : []),
     ],
   };
 
+  const grid = isDark ? 'rgba(255,255,255,0.04)' : 'rgba(0,0,0,0.04)';
   const chartOptions = {
     responsive: true, maintainAspectRatio: false,
     interaction: { mode: 'index', intersect: false },
-    plugins: { legend: { display: false }, tooltip: { callbacks: { label: ctx => ' ' + ctx.dataset.label + ': ' + fmtShort(ctx.raw) } } },
+    plugins: { legend: { display: false }, tooltip: { backgroundColor: cssVar('--surface'), titleColor: cssVar('--text'), bodyColor: cssVar('--text2'), borderColor: cssVar('--border'), borderWidth: 1, padding: 10, cornerRadius: 8, callbacks: { label: ctx => ' ' + ctx.dataset.label + ': ' + fmtShort(ctx.raw) } } },
     scales: {
-      x: { grid: { color: 'rgba(0,0,0,0.04)' }, ticks: { color: '#9E9890', font: { size: 11 } } },
-      y: { grid: { color: 'rgba(0,0,0,0.04)' }, ticks: { color: '#9E9890', font: { size: 11 }, callback: v => fmtShort(v) } },
+      x: { grid: { color: grid }, ticks: { color: cssVar('--text3'), font: { size: 11 } } },
+      y: { grid: { color: grid }, ticks: { color: cssVar('--text3'), font: { size: 11 }, callback: v => fmtShort(v) } },
     },
   };
 
@@ -144,7 +150,7 @@ export default function MFPlanner() {
   const stepUpAmounts = Array.from({ length: horizon }, (_, i) => Math.round(sipAmt * Math.pow(1 + stepUpR, i)));
   const stepUpChartData = {
     labels: stepUpLabels,
-    datasets: [{ label: 'Monthly SIP', data: stepUpAmounts, backgroundColor: 'rgba(27,58,107,0.65)', borderColor: '#1B3A6B', borderWidth: 1 }],
+    datasets: [{ label: 'Monthly SIP', data: stepUpAmounts, backgroundColor: cssVar('--navy'), borderColor: cssVar('--navy'), borderWidth: 1 }],
   };
 
   // ── Year-by-year table ────────────────────────────────────────────────────
@@ -184,88 +190,34 @@ export default function MFPlanner() {
           '<strong>Use the toggles</strong> — <em>Step-Up SIP</em> models an annual increase to your SIP. <em>LTCG Harvesting</em> shows how redeeming ₹1.25L of gains each year reduces your eventual tax bill. <em>Inflation toggle</em> reveals the real purchasing power of your projected corpus.',
           '<strong>Switch tabs for more</strong> — the <em>Lumpsum</em> tab runs a one-time investment projection and compares it against your SIP. The <em>Allocation</em> tab shows your asset mix. The <em>Tax</em> tab calculates fund-wise tax treatment and your LTCG harvest opportunity.',
         ]}
-        footer="Start with Investment Parameters on the left, set your allocation on the right, then explore the projection tabs below."
+        footer="Your projection updates live as you adjust. Scroll down to set your Investment Parameters and Fund Allocation."
       />
 
       {/* ── Controls ── */}
-      <div style={{ display:'flex', justifyContent:'flex-end', marginBottom:8 }}>
+      <div style={{ display:'flex', justifyContent:'flex-end', gap:8, marginBottom:8 }}>
+        <ModulePDFExport
+          moduleName="MFPlanner"
+          accentColor="var(--navy)"
+          heroValue={fmtShort(totalCorpus)}
+          heroLabel="Total Corpus"
+          inputs={[
+            { label: 'Monthly SIP', value: fmtShort(sipAmt) },
+            { label: 'Horizon', value: horizon + ' yrs' },
+            { label: 'Expected CAGR', value: (p.cagr).toFixed(1) + '%' },
+            { label: 'Step-Up', value: p.stepUpOn ? (p.stepUp).toFixed(1) + '%' : 'Off' },
+          ]}
+          results={[
+            { label: 'Wealth Multiplier', value: wealthMult.toFixed(2) + 'x', badge: wealthMult > 1.5 ? 'Strong' : 'Fair', badgeBg: wealthMult > 1.5 ? 'rgba(42,140,122,0.15)' : 'rgba(184,134,11,0.15)', badgeColor: wealthMult > 1.5 ? '#2a8c7a' : '#b8860b' },
+            { label: 'Real Corpus (6% inflation)', value: fmtShort(realCorpus), color: '#6b6560' },
+            { label: 'LTCG Tax Savings', value: fmtShort(taxSaved), badge: 'Each Year', badgeBg: 'rgba(27,58,107,0.1)', badgeColor: '#1b3a6b' },
+            { label: 'Real XIRR', value: xirrPct + '%', color: '#2a8c7a' },
+          ]}
+        />
         <ResetButton
           keys={['tlg_mf_v2']}
           onReset={() => setResetKey(k => k + 1)}
         />
       </div>
-      <div className="section-label">Your Numbers</div>
-      <div className="grid2">
-        {/* Left: SIP params */}
-        <div className="card">
-          <div className="card-title">Investment Parameters</div>
-
-          <SliderControl label="Monthly SIP Amount (₹)" min={500} max={500000} step={500} value={p.sip} onChange={v => set('sip', v)} unit="₹" />
-          <SliderControl label="Investment Horizon (years)" min={5} max={30} step={1} value={p.horizon} onChange={v => set('horizon', v)} suffix=" yrs" />
-          <SliderControl label="Expected CAGR (%)" min={8} max={20} step={0.5} value={p.cagr} onChange={v => set('cagr', v)} suffix="%" sliderClass="gold-slider" />
-
-          <div style={{ marginTop: 18 }}>
-            <Toggle label="Step-Up SIP" sub="Increase SIP annually" checked={p.stepUpOn} onChange={v => set('stepUpOn', v)} />
-            {p.stepUpOn && (
-              <div style={{ marginTop: 14 }}>
-                <SliderControl label="Annual Step-Up Rate (%)" min={1} max={20} step={1} value={p.stepUp} onChange={v => set('stepUp', v)} suffix="%" sliderClass="green-slider" />
-              </div>
-            )}
-            <Toggle label="LTCG Harvesting" sub="₹1.25L exempt annually" checked={p.harvestOn} onChange={v => set('harvestOn', v)} />
-            <Toggle label="Show Inflation-Adjusted Value" sub="Real corpus at 6% inflation" checked={p.inflationOn} onChange={v => set('inflationOn', v)} />
-          </div>
-        </div>
-
-        {/* Right: allocation */}
-        <div className="card">
-          <div className="card-title">
-            <span>Fund Allocation</span>
-            <span style={{ fontFamily: "'Space Mono', monospace", fontSize: 13, fontWeight: 500, color: allocOk ? 'var(--green)' : 'var(--red)' }}>
-              {totalAllocPct}%
-            </span>
-          </div>
-          <div style={{ fontSize: '10.5px', color: 'var(--text3)', marginBottom: 12, lineHeight: 1.5 }}>
-            Enter % or ₹/month freely. The total must match your monthly SIP. Status shown below.
-          </div>
-          {allocs.map(fund => (
-            <div className="alloc-item" key={fund.id}>
-              <div className="alloc-top">
-                <div className="alloc-dot" style={{ background: fund.color }} />
-                <span className="alloc-name">{fund.name}</span>
-                <span className="alloc-pct">{fund.pct}%</span>
-                <span className="alloc-amt">{fmtShort(Math.round(sipAmt * fund.pct / 100))}/mo</span>
-              </div>
-              <input
-                type="range"
-                min={0} max={100} step={1}
-                value={fund.pct}
-                onChange={e => updateAlloc(fund.id, parseFloat(e.target.value))}
-              />
-              <div className="alloc-bar-bg">
-                <div className="alloc-bar-fill" style={{ width: fund.pct + '%', background: fund.color }} />
-              </div>
-            </div>
-          ))}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 6, marginTop: 14, paddingTop: 12, borderTop: '1px solid var(--border)' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <span style={{ color: 'var(--text2)', fontSize: 13 }}>Total allocated</span>
-              <span style={{ fontFamily: "'Space Mono', monospace", fontSize: 13, fontWeight: 500, color: allocOk ? 'var(--green)' : 'var(--red)' }}>
-                {fmtShort(totalAllocAmt)}/mo
-              </span>
-            </div>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <span style={{ color: 'var(--text2)', fontSize: 13 }}>{totalAllocPct > 100 ? 'Over by' : 'Remaining'}</span>
-              <span style={{ fontFamily: "'Space Mono', monospace", fontSize: 13, fontWeight: 500, color: allocOk ? 'var(--green)' : 'var(--gold)' }}>
-                {fmtShort(Math.abs(sipAmt - totalAllocAmt))}
-              </span>
-            </div>
-            <div style={{ background: 'var(--surface2)', borderRadius: 3, height: 4, overflow: 'hidden', marginTop: 2 }}>
-              <div style={{ height: 4, borderRadius: 3, background: allocOk ? 'var(--green)' : 'var(--red)', width: Math.min(100, totalAllocPct) + '%', transition: 'width .2s' }} />
-            </div>
-          </div>
-        </div>
-      </div>
-
       {/* ── KPI strip ── */}
       <div className="share-btn-row">
         <div className="section-label" style={{ marginBottom: 0 }}>Your Projection</div>
@@ -325,6 +277,79 @@ export default function MFPlanner() {
         </>
       )}
 
+      {/* ── Inputs ── */}
+      <div className="section-label">Your Numbers</div>
+      <div className="grid2">
+        {/* Left: SIP params */}
+        <div className="card">
+          <div className="card-title">Investment Parameters</div>
+
+          <SliderControl label="Monthly SIP Amount (₹)" min={500} max={500000} step={500} value={p.sip} onChange={v => set('sip', v)} unit="₹" />
+          <SliderControl label="Investment Horizon (years)" min={5} max={30} step={1} value={p.horizon} onChange={v => set('horizon', v)} suffix=" yrs" />
+          <SliderControl label="Expected CAGR (%)" min={8} max={20} step={0.5} value={p.cagr} onChange={v => set('cagr', v)} suffix="%" sliderClass="gold-slider" />
+
+          <div style={{ marginTop: 18 }}>
+            <Toggle label="Step-Up SIP" sub="Increase SIP annually" checked={p.stepUpOn} onChange={v => set('stepUpOn', v)} />
+            {p.stepUpOn && (
+              <div style={{ marginTop: 14 }}>
+                <SliderControl label="Annual Step-Up Rate (%)" min={1} max={20} step={1} value={p.stepUp} onChange={v => set('stepUp', v)} suffix="%" sliderClass="green-slider" />
+              </div>
+            )}
+            <Toggle label="LTCG Harvesting" sub="₹1.25L exempt annually" checked={p.harvestOn} onChange={v => set('harvestOn', v)} />
+            <Toggle label="Show Inflation-Adjusted Value" sub="Real corpus at 6% inflation" checked={p.inflationOn} onChange={v => set('inflationOn', v)} />
+          </div>
+        </div>
+
+        {/* Right: allocation */}
+        <div className="card">
+          <div className="card-title">
+            <span>Fund Allocation</span>
+            <span style={{ fontFamily: "var(--font-mono)", fontSize: 13, fontWeight: 500, color: allocOk ? 'var(--green)' : 'var(--red)' }}>
+              {totalAllocPct}%
+            </span>
+          </div>
+          <div style={{ fontSize: 11, color: 'var(--text3)', marginBottom: 12, lineHeight: 1.5 }}>
+            Enter % or ₹/month freely. The total must match your monthly SIP. Status shown below.
+          </div>
+          {allocs.map(fund => (
+            <div className="alloc-item" key={fund.id}>
+              <div className="alloc-top">
+                <div className="alloc-dot" style={{ background: fund.color }} />
+                <span className="alloc-name">{fund.name}</span>
+                <span className="alloc-pct">{fund.pct}%</span>
+                <span className="alloc-amt">{fmtShort(Math.round(sipAmt * fund.pct / 100))}/mo</span>
+              </div>
+              <input
+                type="range"
+                min={0} max={100} step={1}
+                value={fund.pct}
+                onChange={e => updateAlloc(fund.id, parseFloat(e.target.value))}
+              />
+              <div className="alloc-bar-bg">
+                <div className="alloc-bar-fill" style={{ width: fund.pct + '%', background: fund.color }} />
+              </div>
+            </div>
+          ))}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 6, marginTop: 14, paddingTop: 12, borderTop: '1px solid var(--border)' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <span style={{ color: 'var(--text2)', fontSize: 13 }}>Total allocated</span>
+              <span style={{ fontFamily: "var(--font-mono)", fontSize: 13, fontWeight: 500, color: allocOk ? 'var(--green)' : 'var(--red)' }}>
+                {fmtShort(totalAllocAmt)}/mo
+              </span>
+            </div>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <span style={{ color: 'var(--text2)', fontSize: 13 }}>{totalAllocPct > 100 ? 'Over by' : 'Remaining'}</span>
+              <span style={{ fontFamily: "var(--font-mono)", fontSize: 13, fontWeight: 500, color: allocOk ? 'var(--green)' : 'var(--gold)' }}>
+                {fmtShort(Math.abs(sipAmt - totalAllocAmt))}
+              </span>
+            </div>
+            <div style={{ background: 'var(--surface2)', borderRadius: 3, height: 4, overflow: 'hidden', marginTop: 2 }}>
+              <div style={{ height: 4, borderRadius: 3, background: allocOk ? 'var(--green)' : 'var(--red)', width: Math.min(100, totalAllocPct) + '%', transition: 'width .2s' }} />
+            </div>
+          </div>
+        </div>
+      </div>
+
       {/* ── Tabs ── */}
       <div className="tab-row">
         {[['growth','Growth Curve'],['table','Year-by-Year'],['stepup','Step-Up Impact'],['lumpsum','Lumpsum'],['alloc','Allocation'],['tax','Tax']].map(([id, label]) => (
@@ -351,10 +376,10 @@ export default function MFPlanner() {
             </div>
           </div>
           <div className="legend-row">
-            <span><span className="legend-sq" style={{ background: '#1B3A6B' }} />Amount Invested</span>
-            <span><span className="legend-sq" style={{ background: '#3A8FBF' }} />Flat SIP Corpus</span>
-            <span><span className="legend-sq" style={{ background: '#C4860A' }} />Step-Up Corpus</span>
-            {p.inflationOn && <span><span className="legend-sq" style={{ background: '#2A8C7A' }} />Real Value</span>}
+            <span><span className="legend-sq" style={{ background: 'var(--navy)' }} />Amount Invested</span>
+            <span><span className="legend-sq" style={{ background: 'var(--indigo)' }} />Flat SIP Corpus</span>
+            <span><span className="legend-sq" style={{ background: 'var(--gold)' }} />Step-Up Corpus</span>
+            {p.inflationOn && <span><span className="legend-sq" style={{ background: 'var(--green)' }} />Real Value</span>}
           </div>
           <div className="chart-wrap2">
             <Line data={growthChartData} options={chartOptions} />
@@ -417,10 +442,10 @@ export default function MFPlanner() {
         const lsRealData    = lsLabels.map((_, i) => Math.round((p.lsAmt * Math.pow(1 + p.lsCagr / 100, i)) / Math.pow(1.06, i)));
 
         const lsChartDatasets = [
-          { label: 'Lumpsum Growth', data: lsGrowthData, borderColor: '#1B3A6B', backgroundColor: 'rgba(27,58,107,0.07)', borderWidth: 2, fill: true, tension: 0.3, pointRadius: 0 },
-          { label: 'SIP Growth', data: lsSIPData, borderColor: '#2A8C7A', backgroundColor: 'transparent', borderWidth: 2, fill: false, tension: 0.3, pointRadius: 0 },
-          ...(p.lsSipOn ? [{ label: 'Lumpsum + SIP', data: lsComboData, borderColor: '#C4860A', backgroundColor: 'transparent', borderWidth: 2.5, fill: false, tension: 0.3, pointRadius: 0 }] : []),
-          ...(p.lsInflOn ? [{ label: 'Real Value', data: lsRealData, borderColor: '#9E9890', backgroundColor: 'transparent', borderWidth: 1.5, borderDash: [4, 3], fill: false, tension: 0.3, pointRadius: 0 }] : []),
+          { label: 'Lumpsum Growth', data: lsGrowthData, borderColor: cssVar('--navy'), backgroundColor: cssVar('--navy-dim'), borderWidth: 2, fill: true, tension: 0.3, pointRadius: 0 },
+          { label: 'SIP Growth', data: lsSIPData, borderColor: cssVar('--green'), backgroundColor: 'transparent', borderWidth: 2, fill: false, tension: 0.3, pointRadius: 0 },
+          ...(p.lsSipOn ? [{ label: 'Lumpsum + SIP', data: lsComboData, borderColor: cssVar('--gold'), backgroundColor: 'transparent', borderWidth: 2.5, fill: false, tension: 0.3, pointRadius: 0 }] : []),
+          ...(p.lsInflOn ? [{ label: 'Real Value', data: lsRealData, borderColor: cssVar('--text3'), backgroundColor: 'transparent', borderWidth: 1.5, borderDash: [4, 3], fill: false, tension: 0.3, pointRadius: 0 }] : []),
         ];
 
         // Year-by-year lumpsum table
@@ -456,17 +481,17 @@ export default function MFPlanner() {
                 <div style={{ background: 'var(--navy-dim)', border: '1px solid var(--navy-border)', borderRadius: 'var(--rs)', padding: '12px 14px', marginBottom: p.lsSipOn ? 12 : 0 }}>
                   <div style={{ fontSize: 11, fontWeight: 500, textTransform: 'uppercase', letterSpacing: '0.5px', color: 'var(--text3)', marginBottom: 8 }}>Post-Tax Corpus (Equity LTCG · 12.5%)</div>
                   <div style={{ display: 'grid', gridTemplateColumns: isMobile?'1fr':'1fr 1fr 1fr', gap: 10 }}>
-                    <div><div style={{ fontSize: 11, color: 'var(--text3)' }}>Taxable Gain</div><div style={{ fontFamily: "'Space Mono',monospace", fontSize: 13, fontWeight: 500 }}>{fmtShort(Math.max(0, lsGain - 125000))}</div></div>
-                    <div><div style={{ fontSize: 11, color: 'var(--text3)' }}>Tax @12.5%</div><div style={{ fontFamily: "'Space Mono',monospace", fontSize: 13, fontWeight: 500, color: 'var(--red)' }}>{fmtShort(lsTax)}</div></div>
-                    <div><div style={{ fontSize: 11, color: 'var(--text3)' }}>Net Corpus</div><div style={{ fontFamily: "'Space Mono',monospace", fontSize: 13, fontWeight: 500, color: 'var(--green)' }}>{fmtShort(lsPostTax)}</div></div>
+                    <div><div style={{ fontSize: 11, color: 'var(--text3)' }}>Taxable Gain</div><div style={{ fontFamily: "var(--font-mono)", fontSize: 13, fontWeight: 500 }}>{fmtShort(Math.max(0, lsGain - 125000))}</div></div>
+                    <div><div style={{ fontSize: 11, color: 'var(--text3)' }}>Tax @12.5%</div><div style={{ fontFamily: "var(--font-mono)", fontSize: 13, fontWeight: 500, color: 'var(--red)' }}>{fmtShort(lsTax)}</div></div>
+                    <div><div style={{ fontSize: 11, color: 'var(--text3)' }}>Net Corpus</div><div style={{ fontFamily: "var(--font-mono)", fontSize: 13, fontWeight: 500, color: 'var(--green)' }}>{fmtShort(lsPostTax)}</div></div>
                   </div>
                 </div>
                 {p.lsSipOn && (
                   <div style={{ background: 'var(--gold-dim)', border: '1px solid var(--gold-border-soft)', borderRadius: 'var(--rs)', padding: '12px 14px' }}>
                     <div style={{ fontSize: 11, fontWeight: 500, textTransform: 'uppercase', letterSpacing: '0.5px', color: 'var(--gold)', marginBottom: 8 }}>Lumpsum + SIP Combined</div>
                     <div style={{ display: 'grid', gridTemplateColumns: isMobile?'1fr':'1fr 1fr', gap: 10 }}>
-                      <div><div style={{ fontSize: 11, color: 'var(--text3)' }}>Combined Corpus</div><div style={{ fontFamily: "'Space Mono',monospace", fontSize: 14, fontWeight: 500, color: 'var(--gold)' }}>{fmtShort(lsCombo)}</div></div>
-                      <div><div style={{ fontSize: 11, color: 'var(--text3)' }}>Combined XIRR</div><div style={{ fontFamily: "'Space Mono',monospace", fontSize: 14, fontWeight: 500, color: 'var(--navy)' }}>{lsComboXIRR}%</div></div>
+                      <div><div style={{ fontSize: 11, color: 'var(--text3)' }}>Combined Corpus</div><div style={{ fontFamily: "var(--font-mono)", fontSize: 14, fontWeight: 500, color: 'var(--gold)' }}>{fmtShort(lsCombo)}</div></div>
+                      <div><div style={{ fontSize: 11, color: 'var(--text3)' }}>Combined XIRR</div><div style={{ fontFamily: "var(--font-mono)", fontSize: 14, fontWeight: 500, color: 'var(--navy)' }}>{lsComboXIRR}%</div></div>
                     </div>
                   </div>
                 )}
@@ -485,10 +510,10 @@ export default function MFPlanner() {
                 </>}
               </div>
               <div className="legend-row">
-                <span><span className="legend-sq" style={{ background: '#1B3A6B' }} />Lumpsum Growth</span>
-                <span><span className="legend-sq" style={{ background: '#2A8C7A' }} />SIP Growth</span>
-                {p.lsSipOn && <span><span className="legend-sq" style={{ background: '#C4860A' }} />Lumpsum + SIP</span>}
-                {p.lsInflOn && <span><span className="legend-sq" style={{ background: '#9E9890' }} />Real Value</span>}
+                <span><span className="legend-sq" style={{ background: 'var(--navy)' }} />Lumpsum Growth</span>
+                <span><span className="legend-sq" style={{ background: 'var(--green)' }} />SIP Growth</span>
+                {p.lsSipOn && <span><span className="legend-sq" style={{ background: 'var(--gold)' }} />Lumpsum + SIP</span>}
+                {p.lsInflOn && <span><span className="legend-sq" style={{ background: 'var(--text3)' }} />Real Value</span>}
               </div>
               <div className="chart-wrap2">
                 <Line data={{ labels: lsLabels, datasets: lsChartDatasets }} options={chartOptions} />
@@ -555,10 +580,10 @@ export default function MFPlanner() {
               <div key={fund.id} style={{ background: 'var(--surface2)', borderRadius: 'var(--rs)', padding: '12px 14px', borderLeft: `3px solid ${fund.color}` }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
                   <span style={{ fontSize: 12.5, fontWeight: 500, color: 'var(--text)' }}>{fund.name}</span>
-                  <span style={{ fontFamily: "'Space Mono', monospace", fontSize: 14, fontWeight: 500, color: fund.color }}>{fund.pct}%</span>
+                  <span style={{ fontFamily: "var(--font-mono)", fontSize: 14, fontWeight: 500, color: fund.color }}>{fund.pct}%</span>
                 </div>
                 <div style={{ fontSize: 11, color: 'var(--text3)', marginBottom: 4 }}>{fund.cat}</div>
-                <div style={{ fontFamily: "'Space Mono', monospace", fontSize: 12, color: 'var(--text2)' }}>{fmtShort(Math.round(sipAmt * fund.pct / 100))}/mo</div>
+                <div style={{ fontFamily: "var(--font-mono)", fontSize: 13, color: 'var(--text2)' }}>{fmtShort(Math.round(sipAmt * fund.pct / 100))}/mo</div>
               </div>
             ))}
           </div>
@@ -623,7 +648,7 @@ export default function MFPlanner() {
                 ].map((d,i) => (
                   <div key={i} style={{ padding:'14px', background:'var(--surface2)', borderRadius:'var(--rs)', border:'1px solid var(--border)' }}>
                     <div style={{ fontSize:11, fontWeight:700, color:'var(--navy)', marginBottom:4 }}>Section {d.section}</div>
-                    <div style={{ fontFamily:"'Space Mono',monospace", fontSize:14, fontWeight:600, color:'var(--text)', marginBottom:4 }}>Limit: {d.limit}</div>
+                    <div style={{ fontFamily:"var(--font-mono)", fontSize:14, fontWeight:600, color:'var(--text)', marginBottom:4 }}>Limit: {d.limit}</div>
                     <div style={{ fontSize:11, color:'var(--text3)', marginBottom:8, lineHeight:1.5 }}>{d.items}</div>
                     <div style={{ fontSize:11.5, color:'var(--green)', fontWeight:500 }}>Saves ~{d.saving}/yr at {Math.round(globalSlabRate*100)}% slab</div>
                   </div>
@@ -636,6 +661,7 @@ export default function MFPlanner() {
           )}
         </div>
       )}
+
     </div>
   );
 }

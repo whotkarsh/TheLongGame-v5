@@ -1,5 +1,6 @@
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, useEffect } from 'react';
 import ResetButton from '../../components/ResetButton';
+import ModulePDFExport from '../../components/ModulePDFExport';
 import { useIsMobile } from '../../hooks/useIsMobile';
 import { Line } from 'react-chartjs-2';
 import { Chart as ChartJS, CategoryScale, LinearScale, PointElement, LineElement, Filler, Tooltip } from 'chart.js';
@@ -7,7 +8,7 @@ import SliderControl from '../../components/SliderControl';
 import ConceptCard from '../../components/ConceptCard';
 import { fmtShort, fmtFull, lsGet, lsSet } from '../../utils/finance';
 import { useApp } from '../../hooks/useAppState';
-import { chartOpts } from '../../utils/chartHelpers';
+import { chartOpts, cssVar } from '../../utils/chartHelpers';
 
 ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, Filler, Tooltip);
 
@@ -57,6 +58,8 @@ export default function DebtStrategies() {
   const isDark = theme === 'dark';
   const [schedTab,    setSchedTab]    = useState('avalanche');
   const [schedOpen,   setSchedOpen]   = useState(false);
+
+  useEffect(() => { setSchedTab('avalanche'); setSchedOpen(false); }, [resetKey]);
 
   const [debts, setDebts] = useState(lsGet('tlg_dsb_debts', [
     { name:'Small Personal Loan', balance:50000,  rate:14, min:1500,  type:'loan' },
@@ -132,8 +135,8 @@ export default function DebtStrategies() {
   const balChartData = {
     labels: cLabels,
     datasets: [
-      { label:'Avalanche', data:avData, borderColor:'var(--navy)', backgroundColor:'rgba(27,58,107,0.07)', borderWidth:2, fill:true,  tension:0.3, pointRadius:0 },
-      { label:'Snowball',  data:sbData, borderColor:'var(--gold)', backgroundColor:'rgba(184,134,11,0.05)', borderWidth:2, fill:false, tension:0.3, pointRadius:0 },
+      { label:'Avalanche', data:avData, borderColor:cssVar('--navy'), backgroundColor:cssVar('--navy-dim'), borderWidth:2, fill:true,  tension:0.3, pointRadius:0 },
+      { label:'Snowball',  data:sbData, borderColor:cssVar('--gold'), backgroundColor:'transparent',        borderWidth:2, fill:false, tension:0.3, pointRadius:0 },
     ],
   };
 
@@ -144,7 +147,7 @@ export default function DebtStrategies() {
     .filter((r,i) => i===0 || i===schedRes.schedule.length-1 || (i+1)%3===0 || keyMonths.has(r.month))
     .slice(0, 60);
 
-  const inputStyle = { fontFamily:"'Space Mono',monospace", fontSize:12, color:'var(--text)', background:'var(--surface2)', border:'1px solid var(--border)', borderRadius:5, padding:'5px 8px', width:'100%', outline:'none', MozAppearance:'textfield', textAlign:'right' };
+  const inputStyle = { fontFamily:"var(--font-mono)", fontSize:13, color:'var(--text)', background:'var(--surface2)', border:'1px solid var(--border)', borderRadius:5, padding:'5px 8px', width:'100%', outline:'none', MozAppearance:'textfield', textAlign:'right' };
 
   return (
     <div key={resetKey}>
@@ -159,7 +162,21 @@ export default function DebtStrategies() {
         ]}
         footer="Enter each debt with its balance, rate, and monthly payment. Set the extra amount you can commit each month."
       />
-      <div style={{ display:'flex', justifyContent:'flex-end', marginBottom:8 }}>
+      <div style={{ display:'flex', justifyContent:'flex-end', gap:8, marginBottom:8 }}>
+        <ModulePDFExport
+          moduleName="DebtStrategies"
+          accentColor="var(--red)"
+          heroValue={best.months ? fmtMo(best.months) : 'No debts'}
+          heroLabel={best.months ? 'Time to Debt-Free' : 'Status'}
+          inputs={[
+            { label: 'Total Debts', value: debts.length },
+            { label: 'Monthly Paydown', value: fmtShort(extra) },
+            { label: 'Strategy', value: schedTab === 'avalanche' ? 'Avalanche' : 'Snowball' },
+          ]}
+          results={[
+            { label: 'Total Interest Cost', value: fmtShort(best.totalInterest), color: '#c0392b' },
+          ]}
+        />
         <ResetButton
           keys={['tlg_dsb_debts']}
           onReset={() => setResetKey(k => k + 1)}
@@ -188,14 +205,14 @@ export default function DebtStrategies() {
       <div className="card" style={{ marginBottom:18 }}>
         <div className="card-title">
           <span>◈ Your Debts</span>
-          <span style={{ fontSize:11, fontWeight:400, color:'var(--text3)', fontFamily:"'Space Mono',monospace" }}>Total: {fmtShort(total)}</span>
+          <span style={{ fontSize:11, fontWeight:400, color:'var(--text3)', fontFamily:"var(--font-mono)" }}>Total: {fmtShort(total)}</span>
         </div>
 
         {/* Desktop header */}
         <div style={{ display:'grid', gridTemplateColumns:'1fr 110px 70px 90px 60px 28px', gap:8, marginBottom:8, paddingBottom:6, borderBottom:'1px solid var(--border-light)' }}
           className="debt-desktop-header">
           {['Debt Name','Balance (₹)','Rate %','Payment','Type',''].map((h,i) => (
-            <div key={i} style={{ fontSize:10, fontWeight:500, textTransform:'uppercase', letterSpacing:'0.5px', color:'var(--text3)', textAlign:i>0&&i<5?'right':undefined }}>{h}</div>
+            <div key={i} style={{ fontSize:11, fontWeight:500, textTransform:'uppercase', letterSpacing:'0.5px', color:'var(--text3)', textAlign:i>0&&i<5?'right':undefined }}>{h}</div>
           ))}
         </div>
 
@@ -211,16 +228,16 @@ export default function DebtStrategies() {
                 <div style={{ display:'flex', alignItems:'center', gap:8 }}>
                   <div style={{ width:9, height:9, borderRadius:2, background:color, flexShrink:0 }} />
                   <input value={d.name} onChange={e=>updateDebt(i,'name',e.target.value)}
-                    style={{ fontFamily:"'DM Sans',sans-serif", fontSize:12.5, color:'var(--text)', background:'var(--surface2)', border:'1px solid var(--border)', borderRadius:5, padding:'5px 8px', width:'100%', outline:'none' }} />
+                    style={{ fontFamily:"var(--font-body)", fontSize:12.5, color:'var(--text)', background:'var(--surface2)', border:'1px solid var(--border)', borderRadius:5, padding:'5px 8px', width:'100%', outline:'none' }} />
                 </div>
                 <input type="number" value={d.balance} onChange={e=>updateDebt(i,'balance',e.target.value)} inputMode="decimal" style={inputStyle} />
                 <input type="number" value={d.rate}    onChange={e=>updateDebt(i,'rate',e.target.value)}    inputMode="decimal" style={inputStyle} />
                 {isCC
-                  ? <div style={{ textAlign:'right', fontSize:11, color:'var(--text3)', fontFamily:"'Space Mono',monospace" }}>{fmtShort(autoMin)}<br/><span style={{fontSize:9}}>5% auto</span></div>
+                  ? <div style={{ textAlign:'right', fontSize:11, color:'var(--text3)', fontFamily:"var(--font-mono)" }}>{fmtShort(autoMin)}<br/><span style={{fontSize:9}}>5% auto</span></div>
                   : <input type="number" value={d.min} onChange={e=>updateDebt(i,'min',e.target.value)} inputMode="decimal" style={inputStyle} />
                 }
                 <button onClick={() => toggleType(i)}
-                  style={{ fontFamily:"'Space Mono',monospace", fontSize:10, fontWeight:700, padding:'4px 8px', borderRadius:20, border:`1px solid ${isCC?'var(--red-border)':'var(--navy-border)'}`, background:isCC?'var(--red-dim)':'var(--navy-dim)', color:isCC?'var(--red)':'var(--navy)', cursor:'pointer', whiteSpace:'nowrap', textAlign:'center' }}>
+                  style={{ fontFamily:"var(--font-mono)", fontSize:10, fontWeight:700, padding:'4px 8px', borderRadius:20, border:`1px solid ${isCC?'var(--red-border)':'var(--navy-border)'}`, background:isCC?'var(--red-dim)':'var(--navy-dim)', color:isCC?'var(--red)':'var(--navy)', cursor:'pointer', whiteSpace:'nowrap', textAlign:'center' }}>
                   {isCC ? 'CC' : 'LOAN'}
                 </button>
                 {debts.length > 1
@@ -232,10 +249,10 @@ export default function DebtStrategies() {
               <div className="debt-mobile-card" style={{ background:'var(--surface2)', borderRadius:'var(--rs)', padding:'12px 14px', marginBottom:10, borderLeft:`3px solid ${color}`, display:'none' }}>
                 <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', marginBottom:8 }}>
                   <input value={d.name} onChange={e=>updateDebt(i,'name',e.target.value)}
-                    style={{ fontFamily:"'DM Sans',sans-serif", fontSize:13, fontWeight:500, color:'var(--text)', background:'transparent', border:'none', outline:'none', flex:1 }} />
+                    style={{ fontFamily:"var(--font-body)", fontSize:13, fontWeight:500, color:'var(--text)', background:'transparent', border:'none', outline:'none', flex:1 }} />
                   <div style={{ display:'flex', gap:6 }}>
                     <button onClick={() => toggleType(i)}
-                      style={{ fontFamily:"'Space Mono',monospace", fontSize:10, fontWeight:700, padding:'3px 8px', borderRadius:20, border:`1px solid ${isCC?'var(--red-border)':'var(--navy-border)'}`, background:isCC?'var(--red-dim)':'var(--navy-dim)', color:isCC?'var(--red)':'var(--navy)', cursor:'pointer' }}>
+                      style={{ fontFamily:"var(--font-mono)", fontSize:10, fontWeight:700, padding:'3px 8px', borderRadius:20, border:`1px solid ${isCC?'var(--red-border)':'var(--navy-border)'}`, background:isCC?'var(--red-dim)':'var(--navy-dim)', color:isCC?'var(--red)':'var(--navy)', cursor:'pointer' }}>
                       {isCC ? 'CC' : 'LOAN'}
                     </button>
                     {debts.length > 1 && <button onClick={()=>delDebt(i)} style={{ background:'none', border:'1px solid var(--border)', borderRadius:5, padding:'3px 6px', cursor:'pointer', color:'var(--text3)', fontSize:11 }}>✕</button>}
@@ -244,15 +261,15 @@ export default function DebtStrategies() {
                 <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:8 }}>
                   {[['Balance (₹)', 'balance'], ['Rate (%)', 'rate']].map(([lbl, field]) => (
                     <div key={field}>
-                      <div style={{ fontSize:10, color:'var(--text3)', marginBottom:3, textTransform:'uppercase', letterSpacing:'0.4px' }}>{lbl}</div>
+                      <div style={{ fontSize:11, color:'var(--text3)', marginBottom:3, textTransform:'uppercase', letterSpacing:'0.4px' }}>{lbl}</div>
                       <input type="number" value={d[field]} onChange={e=>updateDebt(i,field,e.target.value)} inputMode="decimal"
                         style={{ ...inputStyle, width:'100%', textAlign:'left' }} />
                     </div>
                   ))}
                   <div>
-                    <div style={{ fontSize:10, color:'var(--text3)', marginBottom:3, textTransform:'uppercase', letterSpacing:'0.4px' }}>Payment (₹)</div>
+                    <div style={{ fontSize:11, color:'var(--text3)', marginBottom:3, textTransform:'uppercase', letterSpacing:'0.4px' }}>Payment (₹)</div>
                     {isCC
-                      ? <div style={{ fontSize:12, color:'var(--text3)', fontFamily:"'Space Mono',monospace", padding:'5px 0' }}>{fmtShort(autoMin)} (5% auto)</div>
+                      ? <div style={{ fontSize:13, color:'var(--text3)', fontFamily:"var(--font-mono)", padding:'5px 0' }}>{fmtShort(autoMin)} (5% auto)</div>
                       : <input type="number" value={d.min} onChange={e=>updateDebt(i,'min',e.target.value)} inputMode="decimal" style={{ ...inputStyle, textAlign:'left' }} />
                     }
                   </div>
@@ -264,7 +281,7 @@ export default function DebtStrategies() {
 
         {debts.length < 8 && (
           <button onClick={addDebt}
-            style={{ display:'flex', alignItems:'center', gap:6, fontFamily:"'DM Sans',sans-serif", fontSize:12, fontWeight:500, padding:'8px 16px', borderRadius:'var(--rs)', border:'1.5px dashed var(--border)', background:'transparent', color:'var(--text3)', cursor:'pointer', marginTop:4, marginBottom:14 }}>
+            style={{ display:'flex', alignItems:'center', gap:6, fontFamily:"var(--font-body)", fontSize:13, fontWeight:500, padding:'8px 16px', borderRadius:'var(--rs)', border:'1.5px dashed var(--border)', background:'transparent', color:'var(--text3)', cursor:'pointer', marginTop:4, marginBottom:14 }}>
             + Add Debt
           </button>
         )}
@@ -276,7 +293,7 @@ export default function DebtStrategies() {
       {valid.length > 0 && (<>
         {/* Hero — fastest path */}
         <div style={{ background:'var(--navy-dim)', border:'1px solid var(--navy-border)', borderRadius:'var(--r)', padding:'20px 24px', marginBottom:18, display:'flex', alignItems:'center', gap:20, flexWrap:'wrap' }}>
-          <div style={{ fontFamily:"'Space Mono',monospace", fontSize:48, fontWeight:700, color:'var(--navy)', lineHeight:1, flexShrink:0 }}>{fmtMo(best.months)}</div>
+          <div style={{ fontFamily:"var(--font-mono)", fontSize:48, fontWeight:700, color:'var(--navy)', lineHeight:1, flexShrink:0 }}>{fmtMo(best.months)}</div>
           <div>
             <div style={{ fontSize:12, color:'var(--text3)', textTransform:'uppercase', letterSpacing:'0.5px', marginBottom:4 }}>Fastest path to debt-free</div>
             <div style={{ fontSize:16, fontWeight:600, color:'var(--navy)', marginBottom:6 }}>{bestName} strategy</div>
@@ -302,8 +319,8 @@ export default function DebtStrategies() {
             <div key={i} style={{ background:'var(--surface)', border:`1.5px solid ${s.winner?s.color+'60':'var(--border)'}`, borderRadius:'var(--r)', padding:18, position:'relative', overflow:'hidden' }}>
               {s.winner && <div style={{ position:'absolute', top:10, right:12, fontSize:10, fontWeight:700, textTransform:'uppercase', letterSpacing:'0.5px', color:s.color, background:s.color+'20', padding:'2px 8px', borderRadius:20 }}>Recommended</div>}
               <div style={{ position:'absolute', top:0, left:0, right:0, height:3, background:s.winner?s.color:'var(--border)' }} />
-              <div style={{ fontSize:'10.5px', color:'var(--text3)', textTransform:'uppercase', letterSpacing:'0.5px', marginBottom:4 }}>{s.sub}</div>
-              <div style={{ fontFamily:"'Syne',sans-serif", fontSize:20, fontWeight:800, color:s.winner?s.color:'var(--text)', marginBottom:14 }}>{s.label}</div>
+              <div style={{ fontSize:11, color:'var(--text3)', textTransform:'uppercase', letterSpacing:'0.5px', marginBottom:4 }}>{s.sub}</div>
+              <div style={{ fontFamily:"var(--font-display)", fontSize:20, fontWeight:800, color:s.winner?s.color:'var(--text)', marginBottom:14 }}>{s.label}</div>
               {[
                 ['Debt-free in',  fmtMo(s.res.months)],
                 ['Total interest', fmtShort(s.res.totalInterest)],
@@ -311,7 +328,7 @@ export default function DebtStrategies() {
               ].map(([lbl, val], j) => (
                 <div key={j} style={{ display:'flex', justifyContent:'space-between', padding:'7px 0', borderBottom:'1px solid var(--border-light)' }}>
                   <span style={{ fontSize:'11.5px', color:'var(--text2)' }}>{lbl}</span>
-                  <span style={{ fontFamily:"'Space Mono',monospace", fontSize:j===2?11:13, color:'var(--text)', textAlign:'right', maxWidth:200 }}>{val}</span>
+                  <span style={{ fontFamily:"var(--font-mono)", fontSize:j===2?11:13, color:'var(--text)', textAlign:'right', maxWidth:200 }}>{val}</span>
                 </div>
               ))}
             </div>
@@ -374,14 +391,14 @@ export default function DebtStrategies() {
         <div className="card" style={{ marginBottom:18 }}>
           <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', cursor:'pointer' }} onClick={() => setSchedOpen(!schedOpen)}>
             <div className="card-title" style={{ margin:0 }}>◈ Full Payment Schedule</div>
-            <span style={{ fontFamily:"'DM Sans',sans-serif", fontSize:12, color:'var(--text3)', userSelect:'none' }}>{schedOpen?'Hide ▲':'Show ▼'}</span>
+            <span style={{ fontFamily:"var(--font-body)", fontSize:12, color:'var(--text3)', userSelect:'none' }}>{schedOpen?'Hide ▲':'Show ▼'}</span>
           </div>
           {schedOpen && (
             <div style={{ marginTop:14 }}>
               <div style={{ display:'flex', gap:6, marginBottom:14 }}>
                 {[['avalanche','Avalanche'],['snowball','Snowball']].map(([id,lbl]) => (
                   <button key={id} onClick={() => setSchedTab(id)}
-                    style={{ fontFamily:"'DM Sans',sans-serif", fontSize:11, fontWeight:500, padding:'4px 14px', borderRadius:20,
+                    style={{ fontFamily:"var(--font-body)", fontSize:11, fontWeight:500, padding:'4px 14px', borderRadius:20,
                       border:`1px solid ${schedTab===id?'var(--navy-border)':'var(--border)'}`,
                       background:schedTab===id?'var(--navy-light)':'var(--surface2)',
                       color:schedTab===id?'var(--navy)':'var(--text2)', cursor:'pointer' }}>

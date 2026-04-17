@@ -22,7 +22,8 @@ export function fmtMonths(m) {
 
 // ── Financial math ─────────────────────────────────────────────────────────
 export function sipFV(monthlyAmount, annualRate, years) {
-  if (monthlyAmount <= 0 || annualRate <= 0) return monthlyAmount * years * 12;
+  if (monthlyAmount <= 0 || years <= 0) return 0;
+  if (annualRate <= 0) return monthlyAmount * years * 12;
   const r = annualRate / 12;
   const n = years * 12;
   return monthlyAmount * ((Math.pow(1 + r, n) - 1) / r) * (1 + r);
@@ -33,7 +34,7 @@ export function lumpFV(principal, annualRate, years) {
 }
 
 export function calcEMI(principal, annualRatePct, years) {
-  if (principal <= 0) return 0;
+  if (principal <= 0 || years <= 0) return 0;
   if (annualRatePct <= 0) return principal / (years * 12);
   const r = annualRatePct / 12 / 100;
   const n = years * 12;
@@ -62,7 +63,7 @@ export function lsGet(key, fallback = null) {
 }
 
 export function lsSet(key, value) {
-  try { localStorage.setItem(key, JSON.stringify(value)); } catch {}
+  try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) { if (process.env.NODE_ENV === 'development') console.warn(`[localStorage] Failed to set ${key}:`, e.message); }
 }
 
 // ── XIRR (Newton-Raphson) ───────────────────────────────────────────────────
@@ -133,8 +134,11 @@ export function calcTax(income, regime = 'new') {
     if (slab.limit === Infinity) break;
   }
   // 87A rebate
-  if (regime === 'new'  && income <= 1200000) tax = 0;
-  if (regime === 'old'  && income <= 500000)  tax = 0;
+  if (regime === 'new' && income <= 1200000) tax = 0;
+  if (regime === 'old' && income <= 500000)  tax = 0;
+  // Marginal relief — tax must not exceed income above rebate threshold
+  if (regime === 'new' && income > 1200000) tax = Math.min(tax, income - 1200000);
+  if (regime === 'old' && income > 500000)  tax = Math.min(tax, income - 500000);
   // 4% cess
   return Math.round(tax * 1.04);
 }

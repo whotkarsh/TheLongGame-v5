@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useIsMobile } from '../hooks/useIsMobile';
 
 const WEB3FORMS_KEY = '35b7c160-eb37-4a0a-ae79-048f62b333d6';
 
@@ -21,6 +22,7 @@ export default function FeedbackWidget({ currentTool, externalOpen, onExternalOp
   const [message,  setMessage]  = useState('');
   const [email,    setEmail]    = useState('');
   const [status,   setStatus]   = useState('idle');
+  const isMobile = useIsMobile(768);
 
   const open = externalOpen !== undefined ? externalOpen : internalOpen;
 
@@ -42,29 +44,32 @@ export default function FeedbackWidget({ currentTool, externalOpen, onExternalOp
       const cat = CATEGORIES.find(c => c.id === category);
       const res = await fetch('https://api.web3forms.com/submit', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           access_key: WEB3FORMS_KEY,
-          subject:    `[The Long Game] ${cat.label} — ${currentTool}`,
-          from_name:  'The Long Game App',
-          tool:       currentTool,
-          category:   cat.label,
-          message:    message.trim(),
-          email:      email.trim() || 'anonymous',
+          subject: `[The Long Game] ${cat.label} — ${currentTool}`,
+          from_name: 'The Long Game App',
+          email: 'utkarshh.gautam@gmail.com',
+          reply_to: email.trim() || 'noreply@thelongame.com',
+          tool: currentTool,
+          category: cat.label,
+          message: message.trim(),
+          user_email: email.trim() || 'anonymous',
         }),
       });
       const data = await res.json();
       setStatus(data.success ? 'sent' : 'error');
-    } catch { setStatus('error'); }
+    } catch (err) {
+      setStatus('error');
+    }
   }
 
-  const isMobile = window.innerWidth <= 768;
   const cat = CATEGORIES.find(c => c.id === category);
 
   // Input base — 11px on mobile, 12px on desktop
   const inputBase = {
     width: '100%', boxSizing: 'border-box', outline: 'none',
-    fontFamily: "'DM Sans',sans-serif",
+    fontFamily: "var(--font-body)",
     fontSize: isMobile ? 11 : 12,
     lineHeight: 1.5,
     color: 'var(--text)', background: 'var(--surface2)',
@@ -85,11 +90,11 @@ export default function FeedbackWidget({ currentTool, externalOpen, onExternalOp
           padding: '7px 14px', borderRadius: 24,
           border: '1px solid var(--navy-border)',
           background: 'var(--navy-dim)', color: 'var(--navy)',
-          fontSize: 11.5, fontFamily: "'DM Sans',sans-serif", fontWeight: 500,
+          fontSize: 11.5, fontFamily: "var(--font-body)", fontWeight: 500,
           cursor: 'pointer', boxShadow: '0 4px 16px rgba(0,0,0,0.10)',
           transition: 'all .2s', whiteSpace: 'nowrap',
         }}
-        onMouseEnter={e => { e.currentTarget.style.background='var(--navy)'; e.currentTarget.style.color='#fff'; }}
+        onMouseEnter={e => { e.currentTarget.style.background='var(--navy)'; e.currentTarget.style.color='var(--navy-text)'; }}
         onMouseLeave={e => { e.currentTarget.style.background='var(--navy-dim)'; e.currentTarget.style.color='var(--navy)'; }}
       >
         <BubbleIcon size={12} /> Feedback
@@ -98,7 +103,7 @@ export default function FeedbackWidget({ currentTool, externalOpen, onExternalOp
       {/* Backdrop */}
       {open && (
         <div onClick={handleClose}
-          style={{ position:'fixed', inset:0, zIndex:9001, background:'rgba(15,25,50,0.38)', backdropFilter:'blur(3px)' }} />
+          style={{ position:'fixed', inset:0, zIndex:9001, background:'var(--backdrop)', backdropFilter:'blur(3px)' }} />
       )}
 
       {/* Modal */}
@@ -121,14 +126,14 @@ export default function FeedbackWidget({ currentTool, externalOpen, onExternalOp
             /* ── Success ── */
             <div style={{ textAlign:'center', padding:'8px 0' }}>
               <div style={{ fontSize:28, marginBottom:8, color:'var(--green)' }}>✓</div>
-              <div style={{ fontFamily:"'Syne',sans-serif", fontSize:14, fontWeight:700, color:'var(--text)', marginBottom:5 }}>
+              <div style={{ fontFamily:"var(--font-display)", fontSize:14, fontWeight:700, color:'var(--text)', marginBottom:5 }}>
                 Sent. Thank you.
               </div>
               <div style={{ fontSize:11, color:'var(--text2)', marginBottom:16, lineHeight:1.6 }}>
                 Your feedback helps make this better for everyone.
               </div>
               <button onClick={handleClose}
-                style={{ fontFamily:"'DM Sans',sans-serif", fontSize:11.5, fontWeight:600, padding:'7px 20px', borderRadius:9, border:'none', background:'var(--navy)', color:'#fff', cursor:'pointer' }}>
+                style={{ fontFamily:"var(--font-body)", fontSize:11.5, fontWeight:600, padding:'7px 20px', borderRadius:9, border:'none', background:'var(--navy)', color:'var(--navy-text)', cursor:'pointer' }}>
                 Close
               </button>
             </div>
@@ -139,7 +144,7 @@ export default function FeedbackWidget({ currentTool, externalOpen, onExternalOp
               <div>
                 <div style={{ display:'flex', alignItems:'center', gap:6, marginBottom:2 }}>
                   <BubbleIcon size={13} color="var(--navy)" />
-                  <span style={{ fontFamily:"'Syne',sans-serif", fontSize:13, fontWeight:700, color:'var(--text)' }}>
+                  <span style={{ fontFamily:"var(--font-display)", fontSize:13, fontWeight:700, color:'var(--text)' }}>
                     Help make this better
                   </span>
                 </div>
@@ -161,7 +166,7 @@ export default function FeedbackWidget({ currentTool, externalOpen, onExternalOp
               {CATEGORIES.map(c => (
                 <button key={c.id} onClick={() => setCategory(c.id)}
                   style={{
-                    fontFamily: "'DM Sans',sans-serif", fontSize: 10, fontWeight: 500,
+                    fontFamily: "var(--font-body)", fontSize: 10, fontWeight: 500,
                     padding: '3px 8px', borderRadius: 20, cursor: 'pointer', transition: 'all .15s',
                     border: `1px solid ${category===c.id ? 'var(--navy-border)' : 'var(--border)'}`,
                     background: category===c.id ? 'var(--navy-light)' : 'transparent',
@@ -206,10 +211,10 @@ export default function FeedbackWidget({ currentTool, externalOpen, onExternalOp
               disabled={!message.trim() || status === 'sending'}
               style={{
                 width: '100%',
-                fontFamily: "'DM Sans',sans-serif", fontSize: 12, fontWeight: 600,
+                fontFamily: "var(--font-body)", fontSize: 13, fontWeight: 600,
                 padding: '8px', borderRadius: 8, border: 'none', transition: 'all .15s',
                 background: !message.trim() || status==='sending' ? 'var(--surface2)' : 'var(--navy)',
-                color: !message.trim() || status==='sending' ? 'var(--text3)' : '#fff',
+                color: !message.trim() || status==='sending' ? 'var(--text3)' : 'var(--navy-text)',
                 cursor: !message.trim() || status==='sending' ? 'default' : 'pointer',
               }}>
               {status === 'sending' ? 'Sending…' : 'Send ✦'}

@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useState, useCallback, useEffect } from 'react';
 import { DEFAULT_ALLOCS } from '../utils/constants';
-import { lsGet, lsSet } from '../utils/finance';
+import { lsGet, lsSet, getMarginalSlab } from '../utils/finance';
 
 const LS_KEY = 'tlg_state_v3';
 
@@ -37,6 +37,14 @@ export function AppProvider({ children }) {
     // else: light = no attribute (default :root vars)
     lsSet('tlg_color_mode', colorMode);
   }, [colorMode]);
+
+  // Auto-calculate global slab rate from income and regime
+  useEffect(() => {
+    if (annualIncome > 0) {
+      const rate = getMarginalSlab(annualIncome, regime);
+      setGlobalSlabRate(rate || 0.30);
+    }
+  }, [annualIncome, regime]);
 
   // Convenience: is this a dark-background mode?
   const isDark = ['dark','black','batman-dark'].includes(colorMode);

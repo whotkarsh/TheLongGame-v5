@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import ResetButton from '../../components/ResetButton';
+import ModulePDFExport from '../../components/ModulePDFExport';
 import { useIsMobile } from '../../hooks/useIsMobile';
 import SliderControl from '../../components/SliderControl';
 import ConceptCard from '../../components/ConceptCard';
@@ -29,6 +30,9 @@ export default function EmergencyFund() {
 
   const set    = (k, v) => setP(prev    => { const n = {...prev, [k]:v};    lsSet(LS,    n); return n; });
   const setI   = (k, v) => setIns(prev => { const n = {...prev, [k]:v};    lsSet(LS_INS, n); return n; });
+
+  useEffect(() => { setP(load()); }, [resetKey]);
+  useEffect(() => { setIns(loadIns()); }, [resetKey]);
 
   const target       = p.expense * p.months;
   const gap          = Math.max(0, target - p.saved);
@@ -74,7 +78,23 @@ export default function EmergencyFund() {
         ]}
         footer="Monthly essentials → coverage months → already saved → monthly contribution → read the timeline and progress bar."
       />
-      <div style={{ display:'flex', justifyContent:'flex-end', marginBottom:8 }}>
+      <div style={{ display:'flex', justifyContent:'flex-end', gap:8, marginBottom:8 }}>
+        <ModulePDFExport
+          moduleName="EmergencyFund"
+          accentColor="var(--red)"
+          heroValue={isFunded ? '100%' : Math.round(progress) + '%'}
+          heroLabel="Funding Progress"
+          inputs={[
+            { label: 'Monthly Expense', value: fmtShort(p.expense) },
+            { label: 'Coverage Months', value: p.months },
+            { label: 'Target Fund', value: fmtShort(target) },
+            { label: 'Already Saved', value: fmtShort(p.saved) },
+          ]}
+          results={[
+            { label: isFunded ? 'Status: Funded!' : 'Gap to Close', value: isFunded ? 'Complete' : fmtShort(gap), badge: isFunded ? 'Ready' : monthsToFill + ' mos', badgeBg: isFunded ? 'rgba(42,140,122,0.15)' : 'rgba(192,57,43,0.15)', badgeColor: isFunded ? '#2a8c7a' : '#c0392b' },
+            { label: 'Monthly Contribution', value: fmtShort(p.monthly), color: '#6b6560' },
+          ]}
+        />
         <ResetButton
           keys={['tlg_ef_v2']}
           onReset={() => setResetKey(k => k + 1)}
@@ -100,7 +120,7 @@ export default function EmergencyFund() {
           <div className="card-title">Your Emergency Fund Target</div>
           <div style={{ background:'var(--navy-dim)', border:'1px solid var(--navy-border)', borderRadius:'var(--rs)', padding:'16px 18px', marginBottom:16 }}>
             <div style={{ fontSize:11, fontWeight:500, textTransform:'uppercase', letterSpacing:'0.6px', color:'var(--navy)', marginBottom:6 }}>Emergency Fund Target</div>
-            <div style={{ fontFamily:"'Space Mono',monospace", fontSize:34, fontWeight:500, color:'var(--navy)', lineHeight:1 }}>{fmtShort(target)}</div>
+            <div style={{ fontFamily:"var(--font-mono)", fontSize:34, fontWeight:500, color:'var(--navy)', lineHeight:1 }}>{fmtShort(target)}</div>
             <div style={{ fontSize:12, color:'var(--text2)', marginTop:6 }}>{p.months} months × {fmtShort(p.expense)}/mo</div>
           </div>
 
@@ -108,7 +128,7 @@ export default function EmergencyFund() {
           <div style={{ marginBottom:16 }}>
             <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', marginBottom:6 }}>
               <span style={{ fontSize:12, color:'var(--text2)' }}>Funded</span>
-              <span style={{ fontFamily:"'Space Mono',monospace", fontSize:14, fontWeight:500, color:isFunded?'var(--green)':'var(--navy)' }}>{progress.toFixed(0)}%</span>
+              <span style={{ fontFamily:"var(--font-mono)", fontSize:14, fontWeight:500, color:isFunded?'var(--green)':'var(--navy)' }}>{progress.toFixed(0)}%</span>
             </div>
             <div style={{ background:'var(--surface2)', borderRadius:6, height:12, overflow:'hidden' }}>
               <div style={{ height:12, borderRadius:6, background:isFunded?'var(--green)':'var(--navy)', width:progress+'%', transition:'width .5s cubic-bezier(.4,0,.2,1)', opacity:0.8 }} />
@@ -147,7 +167,7 @@ export default function EmergencyFund() {
             return (
               <div key={i} style={{ borderRadius:'var(--r)', padding:'14px', border:`1px solid ${b}`, background:bg, borderTop:`3px solid ${c}` }}>
                 <div style={{ fontSize:11, fontWeight:700, textTransform:'uppercase', letterSpacing:'0.5px', color:c, marginBottom:4 }}>{ins.name}</div>
-                <div style={{ fontFamily:"'Space Mono',monospace", fontSize:16, fontWeight:500, color:'var(--text)', marginBottom:4 }}>+{fmtShort(growth3yr)}</div>
+                <div style={{ fontFamily:"var(--font-mono)", fontSize:16, fontWeight:500, color:'var(--text)', marginBottom:4 }}>+{fmtShort(growth3yr)}</div>
                 <div style={{ fontSize:11, color:'var(--text3)', marginBottom:6 }}>over 3 yrs at {(ins.ret*100).toFixed(1)}%</div>
                 <div style={{ display:'grid', gap:2 }}>
                   {[['Liquidity', ins.liquidity],['Tax', ins.tax],['Risk', ins.risk]].map(([l,v],j)=>(
@@ -188,7 +208,7 @@ export default function EmergencyFund() {
                 <div key={i} className="h-card">
                   <div className="hl">{c.label}</div>
                   <div className="hv" style={{ color:c.col||'var(--text)' }}>{c.val}</div>
-                  <div style={{ fontSize:'10.5px', color:'var(--text3)', marginTop:3 }}>{c.sub}</div>
+                  <div style={{ fontSize:11, color:'var(--text3)', marginTop:3 }}>{c.sub}</div>
                 </div>
               ))}
             </div>
@@ -224,9 +244,9 @@ export default function EmergencyFund() {
                     return (
                       <tr key={m} style={isLast ? { background:'var(--surface2)', fontWeight:500 } : {}}>
                         <td style={{ color:'var(--text2)' }}>Month {m}</td>
-                        <td style={{ fontFamily:"'Space Mono',monospace", fontSize:12, color:isLast?'var(--green)':undefined }}>{fmtShort(accumulated)}</td>
-                        <td style={{ fontFamily:"'Space Mono',monospace", fontSize:12, color:remaining===0?'var(--green)':'var(--red)' }}>{remaining===0?'✓ Done':fmtShort(remaining)}</td>
-                        <td style={{ textAlign:'right', fontFamily:"'Space Mono',monospace", fontSize:12 }}>{pct.toFixed(0)}%</td>
+                        <td style={{ fontFamily:"var(--font-mono)", fontSize:13, color:isLast?'var(--green)':undefined }}>{fmtShort(accumulated)}</td>
+                        <td style={{ fontFamily:"var(--font-mono)", fontSize:13, color:remaining===0?'var(--green)':'var(--red)' }}>{remaining===0?'✓ Done':fmtShort(remaining)}</td>
+                        <td style={{ textAlign:'right', fontFamily:"var(--font-mono)", fontSize:13 }}>{pct.toFixed(0)}%</td>
                       </tr>
                     );
                   })}
@@ -256,12 +276,12 @@ export default function EmergencyFund() {
                 <div className="h-card">
                   <div className="hl">Recommended cover</div>
                   <div className="hv">{fmtShort(recTermCover)}</div>
-                  <div style={{ fontSize:'10.5px', color:'var(--text3)', marginTop:3 }}>12× annual income</div>
+                  <div style={{ fontSize:11, color:'var(--text3)', marginTop:3 }}>12× annual income</div>
                 </div>
                 <div className="h-card">
                   <div className="hl">Status</div>
                   <div className="hv" style={{ color:termColor }}>{termStatus}</div>
-                  <div style={{ fontSize:'10.5px', color:'var(--text3)', marginTop:3 }}>{ins.termCover>0?`Cover: ${fmtShort(ins.termCover)}`:'No cover entered'}</div>
+                  <div style={{ fontSize:11, color:'var(--text3)', marginTop:3 }}>{ins.termCover>0?`Cover: ${fmtShort(ins.termCover)}`:'No cover entered'}</div>
                 </div>
               </div>
               {termGap > 0 ? (
@@ -291,12 +311,12 @@ export default function EmergencyFund() {
             <div className="h-card">
               <div className="hl">Individual cover</div>
               <div className="hv" style={{ color:ins.healthInd===0?'var(--text3)':isIndOk?'var(--green)':'var(--red)' }}>{ins.healthInd>0?fmtShort(ins.healthInd):'—'}</div>
-              <div style={{ fontSize:'10.5px', color:'var(--text3)', marginTop:3 }}>{isIndOk?'✓ Meets ₹10L minimum':'✗ Below ₹10L minimum'}</div>
+              <div style={{ fontSize:11, color:'var(--text3)', marginTop:3 }}>{isIndOk?'✓ Meets ₹10L minimum':'✗ Below ₹10L minimum'}</div>
             </div>
             <div className="h-card">
               <div className="hl">Real value in 5yr</div>
               <div className="hv" style={{ color:totalHealth>0?'var(--red)':'var(--text3)' }}>{totalHealth>0?fmtShort(realIn5):'—'}</div>
-              <div style={{ fontSize:'10.5px', color:'var(--text3)', marginTop:3 }}>At 12% healthcare inflation</div>
+              <div style={{ fontSize:11, color:'var(--text3)', marginTop:3 }}>At 12% healthcare inflation</div>
             </div>
           </div>
 

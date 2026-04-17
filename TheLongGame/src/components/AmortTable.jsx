@@ -20,7 +20,6 @@ export function buildAmortSchedule(principal, annualRatePct, years, emi) {
       rows.push({
         year: Math.ceil(m / 12),
         emi: Math.round(emi),
-        interest: Math.round(interest * 12 > cumInterest ? interest : cumInterest / (m / 12)),
         cumInterest: Math.round(cumInterest),
         cumPrincipal: Math.round(cumPrincipal),
         balance: Math.max(0, Math.round(balance)),
@@ -64,7 +63,7 @@ export default function AmortTable({ rows, tableClass = 'proj-table', maxRows = 
       </div>
       {rows.length > maxRows && (
         <button onClick={() => setExpanded(e => !e)}
-          style={{ marginTop: 10, fontFamily: "'DM Sans',sans-serif", fontSize: 12, fontWeight: 500, padding: '6px 14px', borderRadius: 6, border: '1px solid var(--border)', background: 'var(--surface2)', color: 'var(--text2)', cursor: 'pointer' }}>
+          style={{ marginTop: 10, fontFamily: "var(--font-body)", fontSize: 13, fontWeight: 500, padding: '6px 14px', borderRadius: 6, border: '1px solid var(--border)', background: 'var(--surface2)', color: 'var(--text2)', cursor: 'pointer' }}>
           {expanded ? '▲ Show less' : `▼ Show all ${rows.length} years`}
         </button>
       )}

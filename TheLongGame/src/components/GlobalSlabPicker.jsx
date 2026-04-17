@@ -22,7 +22,7 @@ export default function GlobalSlabPicker() {
               key={s}
               onClick={() => setGlobalSlabRate(s / 100)}
               style={{
-                fontFamily: "'DM Sans',sans-serif",
+                fontFamily: "var(--font-body)",
                 fontSize: '11.5px',
                 fontWeight: 500,
                 padding: '4px 12px',

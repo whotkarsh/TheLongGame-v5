@@ -20,19 +20,19 @@ export default function GuideModal({ onClose }) {
         {/* Header */}
         <div style={{ display:'flex', justifyContent:'space-between', alignItems:'flex-start', padding:'20px 22px 16px', borderBottom:'1px solid var(--border)', flexShrink:0 }}>
           <div>
-            <div style={{ fontFamily:"'Syne',sans-serif", fontSize:18, fontWeight:800, color:'var(--text)' }}>What They Should've Taught You ✦</div>
+            <div style={{ fontFamily:"var(--font-display)", fontSize:18, fontWeight:800, color:'var(--text)' }}>What They Should've Taught You ✦</div>
             <div style={{ fontSize:11.5, color:'var(--text3)', marginTop:3 }}>Personal finance, explained like your smartest friend who actually reads the gazette.</div>
           </div>
-          <button onClick={onClose} style={{ background:'none', border:'none', fontSize:20, color:'var(--text3)', cursor:'pointer', padding:'2px 6px', lineHeight:1, flexShrink:0, marginTop:2 }}>✕</button>
+          <button onClick={onClose} className="guide-close-btn" style={{ background:'none', border:'none', fontSize:20, color:'var(--text3)', cursor:'pointer', padding:'2px 6px', lineHeight:1, flexShrink:0, marginTop:2 }}>✕</button>
         </div>
 
         {/* Chapter pills */}
         <div style={{ padding:'12px 22px', borderBottom:'1px solid var(--border)', background:'var(--surface2)', flexShrink:0 }}>
           <div style={{ display:'flex', flexWrap:'wrap', gap:6 }}>
             {GUIDE_LESSONS.map((l, i) => (
-              <button key={i} onClick={() => goTo(i)}
+              <button key={i} onClick={() => goTo(i)} className="guide-pill" data-active={i === idx ? 'true' : 'false'}
                 style={{
-                  fontFamily: "'DM Sans',sans-serif", fontSize: '11px', fontWeight: 500,
+                  fontFamily: "var(--font-body)", fontSize: '11px', fontWeight: 500,
                   padding: '5px 11px', borderRadius: 20,
                   border: `1px solid ${i === idx ? l.color + '80' : 'var(--border)'}`,
                   background: i === idx ? l.color + '22' : 'var(--surface)',
@@ -54,7 +54,7 @@ export default function GuideModal({ onClose }) {
 
         {/* Content — scrollable, takes remaining space */}
         <div ref={contentRef} style={{ padding:'22px 22px 20px', overflowY:'auto', flex:1, WebkitOverflowScrolling:'touch' }}>
-          <div style={{ fontFamily:"'Syne',sans-serif", fontSize:17, fontWeight:800, color:'var(--text)', marginBottom:4, lineHeight:1.3 }}>
+          <div style={{ fontFamily:"var(--font-display)", fontSize:17, fontWeight:800, color:'var(--text)', marginBottom:4, lineHeight:1.3 }}>
             {lesson.title}
           </div>
           <div style={{ fontSize:12, color:'var(--text3)', marginBottom:18, fontStyle:'italic' }}>{lesson.tagline}</div>
@@ -65,25 +65,25 @@ export default function GuideModal({ onClose }) {
         {/* Footer nav — stacks on mobile */}
         <div style={{ padding:'14px 22px 18px', borderTop:'1px solid var(--border)', flexShrink:0 }}>
           {/* Page counter */}
-          <div style={{ fontSize:'10.5px', color:'var(--text3)', marginBottom:10, textAlign:'center' }}>
+          <div style={{ fontSize:11, color:'var(--text3)', marginBottom:10, textAlign:'center' }}>
             {idx + 1} / {GUIDE_LESSONS.length}
           </div>
           {/* Buttons */}
           <div style={{ display:'flex', gap:8, justifyContent:'center', flexWrap:'wrap' }}>
             {idx > 0 && (
-              <button onClick={() => goTo(idx - 1)}
-                style={{ fontFamily:"'DM Sans',sans-serif", fontSize:12.5, fontWeight:500, padding:'9px 18px', borderRadius:'var(--rs)', border:'1px solid var(--border)', background:'var(--surface2)', color:'var(--text2)', cursor:'pointer', flex:'1 1 auto', maxWidth:220 }}>
+              <button onClick={() => goTo(idx - 1)} className="guide-nav-secondary"
+                style={{ fontFamily:"var(--font-body)", fontSize:12.5, fontWeight:500, padding:'9px 18px', borderRadius:'var(--rs)', border:'1px solid var(--border)', background:'var(--surface2)', color:'var(--text2)', cursor:'pointer', flex:'1 1 auto', maxWidth:220 }}>
                 ← {GUIDE_LESSONS[idx-1].label}
               </button>
             )}
             {idx < GUIDE_LESSONS.length - 1 ? (
-              <button onClick={() => goTo(idx + 1)}
-                style={{ fontFamily:"'DM Sans',sans-serif", fontSize:12.5, fontWeight:500, padding:'9px 18px', borderRadius:'var(--rs)', border:'none', background:'var(--navy)', color:'#fff', cursor:'pointer', flex:'1 1 auto', maxWidth:220 }}>
+              <button onClick={() => goTo(idx + 1)} className="guide-nav-primary"
+                style={{ fontFamily:"var(--font-body)", fontSize:12.5, fontWeight:500, padding:'9px 18px', borderRadius:'var(--rs)', border:'none', background:'var(--navy)', color:'var(--surface)', cursor:'pointer', flex:'1 1 auto', maxWidth:220 }}>
                 {GUIDE_LESSONS[idx+1].label} →
               </button>
             ) : (
-              <button onClick={onClose}
-                style={{ fontFamily:"'DM Sans',sans-serif", fontSize:12.5, fontWeight:500, padding:'9px 18px', borderRadius:'var(--rs)', border:'none', background:'var(--navy)', color:'#fff', cursor:'pointer', flex:'1 1 auto', maxWidth:220 }}>
+              <button onClick={onClose} className="guide-nav-primary"
+                style={{ fontFamily:"var(--font-body)", fontSize:12.5, fontWeight:500, padding:'9px 18px', borderRadius:'var(--rs)', border:'none', background:'var(--navy)', color:'var(--surface)', cursor:'pointer', flex:'1 1 auto', maxWidth:220 }}>
                 Done ✓
               </button>
             )}
