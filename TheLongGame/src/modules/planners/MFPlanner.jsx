@@ -14,6 +14,9 @@ import { useApp } from '../../hooks/useAppState';
 import AnimatedNumber from '../../components/AnimatedNumber';
 import { fmtShort, fmtFull, sipFV, stepUpSipFV, lsGet, lsSet, computeSipXIRR } from '../../utils/finance';
 import { cssVar } from '../../utils/chartHelpers';
+import { DEFAULT_ALLOCS } from '../../utils/constants';
+
+const ALLOC_RATES = Object.fromEntries(DEFAULT_ALLOCS.map(a => [a.id, a.rate]));
 
 ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, BarElement, Title, Tooltip, Legend, Filler);
 
@@ -169,10 +172,18 @@ export default function MFPlanner() {
     return { y, corpus, invested, gains, ltcg };
   });
 
+  // ── Allocation info toggle ────────────────────────────────────────────────
+  const [openInfo, setOpenInfo] = useState(() => new Set());
+  const toggleInfo = useCallback((id) => {
+    setOpenInfo(prev => { const n = new Set(prev); n.has(id) ? n.delete(id) : n.add(id); return n; });
+  }, []);
+
   // ── Allocation panel ──────────────────────────────────────────────────────
   const totalAllocPct = allocs.reduce((s, a) => s + a.pct, 0);
   const totalAllocAmt = allocs.reduce((s, a) => s + Math.round(sipAmt * a.pct / 100), 0);
   const allocOk = Math.abs(totalAllocPct - 100) < 0.01;
+  const blendedCagr   = parseFloat((allocs.reduce((s, a) => s + a.pct * (ALLOC_RATES[a.id] || 0), 0) / 100).toFixed(1));
+  const cagrMatchesBlend = Math.abs(p.cagr - blendedCagr) < 0.05;
 
   // ── Tax panel ─────────────────────────────────────────────────────────────
   const annualGains = p.gain;
@@ -311,25 +322,55 @@ export default function MFPlanner() {
           <div style={{ fontSize: 11, color: 'var(--text3)', marginBottom: 12, lineHeight: 1.5 }}>
             Enter % or ₹/month freely. The total must match your monthly SIP. Status shown below.
           </div>
-          {allocs.map(fund => (
-            <div className="alloc-item" key={fund.id}>
-              <div className="alloc-top">
-                <div className="alloc-dot" style={{ background: fund.color }} />
-                <span className="alloc-name">{fund.name}</span>
-                <span className="alloc-pct">{fund.pct}%</span>
-                <span className="alloc-amt">{fmtShort(Math.round(sipAmt * fund.pct / 100))}/mo</span>
+          {allocs.map(fund => {
+            const infoOpen = openInfo.has(fund.id);
+            return (
+              <div className="alloc-item" key={fund.id}>
+                <div className="alloc-top">
+                  <div className="alloc-dot" style={{ background: fund.color }} />
+                  <span className="alloc-name">{fund.name}</span>
+                  <span className="alloc-pct">{fund.pct}%</span>
+                  <span className="alloc-amt">{fmtShort(Math.round(sipAmt * fund.pct / 100))}/mo</span>
+                  <button
+                    onClick={() => toggleInfo(fund.id)}
+                    title={infoOpen ? 'Hide info' : 'About this fund'}
+                    style={{
+                      width: 16, height: 16, borderRadius: '50%', flexShrink: 0, padding: 0,
+                      border: `1px solid ${infoOpen ? fund.color : 'var(--border)'}`,
+                      background: infoOpen ? fund.color : 'transparent',
+                      color: infoOpen ? '#fff' : 'var(--text3)',
+                      fontSize: 9, fontWeight: 700, cursor: 'pointer',
+                      display: 'flex', alignItems: 'center', justifyContent: 'center',
+                      lineHeight: 1, transition: 'all .15s',
+                    }}
+                  >i</button>
+                </div>
+                {infoOpen && (
+                  <div style={{
+                    background: 'var(--surface2)', borderRadius: 'var(--rs)',
+                    padding: '8px 10px', marginBottom: 6,
+                    borderLeft: `2px solid ${fund.color}`,
+                  }}>
+                    <div style={{ fontSize: 11, color: 'var(--text2)', lineHeight: 1.55, marginBottom: 4 }}>
+                      {fund.desc}
+                    </div>
+                    <div style={{ fontSize: 10, color: 'var(--text3)', fontFamily: 'var(--font-mono)' }}>
+                      ≈{fund.rate}% p.a. &nbsp;·&nbsp; {fund.rateNote}
+                    </div>
+                  </div>
+                )}
+                <input
+                  type="range"
+                  min={0} max={100} step={1}
+                  value={fund.pct}
+                  onChange={e => updateAlloc(fund.id, parseFloat(e.target.value))}
+                />
+                <div className="alloc-bar-bg">
+                  <div className="alloc-bar-fill" style={{ width: fund.pct + '%', background: fund.color }} />
+                </div>
               </div>
-              <input
-                type="range"
-                min={0} max={100} step={1}
-                value={fund.pct}
-                onChange={e => updateAlloc(fund.id, parseFloat(e.target.value))}
-              />
-              <div className="alloc-bar-bg">
-                <div className="alloc-bar-fill" style={{ width: fund.pct + '%', background: fund.color }} />
-              </div>
-            </div>
-          ))}
+            );
+          })}
           <div style={{ display: 'flex', flexDirection: 'column', gap: 6, marginTop: 14, paddingTop: 12, borderTop: '1px solid var(--border)' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <span style={{ color: 'var(--text2)', fontSize: 13 }}>Total allocated</span>
@@ -345,6 +386,22 @@ export default function MFPlanner() {
             </div>
             <div style={{ background: 'var(--surface2)', borderRadius: 3, height: 4, overflow: 'hidden', marginTop: 2 }}>
               <div style={{ height: 4, borderRadius: 3, background: allocOk ? 'var(--green)' : 'var(--red)', width: Math.min(100, totalAllocPct) + '%', transition: 'width .2s' }} />
+            </div>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 12, paddingTop: 12, borderTop: '1px solid var(--border-light)' }}>
+              <div>
+                <div style={{ fontSize: 12, color: 'var(--text2)' }}>Blended return</div>
+                <div style={{ fontSize: 10, color: 'var(--text3)', marginTop: 1 }}>weighted avg of your allocation</div>
+              </div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                <span style={{ fontFamily: 'var(--font-mono)', fontSize: 16, fontWeight: 500, color: 'var(--navy)' }}>{blendedCagr}%</span>
+                {cagrMatchesBlend
+                  ? <span style={{ fontSize: 10, fontWeight: 600, color: 'var(--green)', fontFamily: 'var(--font-mono)' }}>✓ in use</span>
+                  : <button onClick={() => set('cagr', blendedCagr)}
+                      style={{ fontSize: 10, fontWeight: 600, padding: '3px 10px', borderRadius: 20, border: '1px solid var(--navy-border)', background: 'var(--navy-dim)', color: 'var(--navy)', cursor: 'pointer', fontFamily: 'var(--font-mono)', letterSpacing: '0.3px' }}>
+                      Use this
+                    </button>
+                }
+              </div>
             </div>
           </div>
         </div>

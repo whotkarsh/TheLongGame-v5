@@ -15,7 +15,7 @@ export default function GuideModal({ onClose }) {
 
   return (
     <div className="modal-backdrop" onClick={e => { if (e.target === e.currentTarget) onClose(); }}>
-      <div className="modal-box" style={{ maxWidth: 720, display:'flex', flexDirection:'column', maxHeight:'92vh' }}>
+      <div className="modal-box" style={{ maxWidth: 720, display:'flex', flexDirection:'column', maxHeight:'88dvh' }}>
 
         {/* Header */}
         <div style={{ display:'flex', justifyContent:'space-between', alignItems:'flex-start', padding:'20px 22px 16px', borderBottom:'1px solid var(--border)', flexShrink:0 }}>
@@ -28,7 +28,7 @@ export default function GuideModal({ onClose }) {
 
         {/* Chapter pills */}
         <div style={{ padding:'12px 22px', borderBottom:'1px solid var(--border)', background:'var(--surface2)', flexShrink:0 }}>
-          <div style={{ display:'flex', flexWrap:'wrap', gap:6 }}>
+          <div className="guide-pills-row" style={{ display:'flex', flexWrap:'wrap', gap:6 }}>
             {GUIDE_LESSONS.map((l, i) => (
               <button key={i} onClick={() => goTo(i)} className="guide-pill" data-active={i === idx ? 'true' : 'false'}
                 style={{

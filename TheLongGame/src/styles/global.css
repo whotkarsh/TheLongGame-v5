@@ -17,6 +17,7 @@
   --font-display: 'Syne', sans-serif;
   --font-body: 'DM Sans', sans-serif;
   --font-mono: 'Space Mono', monospace;
+  --bg-dot: rgba(0,0,0,0.055);
 }
 [data-theme="dark"]{
   --bg:#0F1117;--surface:#1A1D27;--surface2:#21253A;--surface3:#282D42;
@@ -29,6 +30,7 @@
   --red:#E05545;--red-light:#1E0E0C;--red-dim:rgba(224,85,69,0.2);--red-border:rgba(224,85,69,0.4);
   --backdrop:rgba(0,0,0,0.4);--overlay-soft:rgba(0,0,0,0.35);--overlay-dark:rgba(0,0,0,0.72);
   --navy-text:#ffffff;
+  --bg-dot: rgba(255,255,255,0.04);
 }
 
 /* ── Five Color Modes ───────────────────────────────────────
@@ -52,6 +54,7 @@
   --red:#E8574A;--red-light:#160806;--red-dim:rgba(232,87,74,0.18);--red-border:rgba(232,87,74,0.4);
   --backdrop:rgba(0,0,0,0.5);--overlay-soft:rgba(0,0,0,0.45);--overlay-dark:rgba(0,0,0,0.8);
   --navy-text:#ffffff;
+  --bg-dot: rgba(255,255,255,0.05);
 }
 
 /* ── 4. Batman Dark — near-black, monochrome ── */
@@ -66,6 +69,7 @@
   --red:#E05545;--red-light:#1E0E0C;--red-dim:rgba(224,85,69,0.2);--red-border:rgba(224,85,69,0.4);
   --backdrop:rgba(0,0,0,0.4);--overlay-soft:rgba(0,0,0,0.35);--overlay-dark:rgba(0,0,0,0.72);
   --navy-text:#0D0D0D;
+  --bg-dot: rgba(255,255,255,0.035);
 }
 
 /* ── 5. Batman Light — light grey, monochrome ── */
@@ -80,6 +84,7 @@
   --red:#C0392B;--red-light:#FDECEA;--red-dim:rgba(192,57,43,0.15);--red-border:rgba(192,57,43,0.35);
   --backdrop:rgba(0,0,0,0.3);--overlay-soft:rgba(0,0,0,0.25);--overlay-dark:rgba(0,0,0,0.65);
   --navy-text:#ffffff;
+  --bg-dot: rgba(0,0,0,0.05);
 }
 
 /* ── Concept card in batman modes ── */
@@ -109,9 +114,12 @@
 html{overflow-x:clip;max-width:100%}
 body{
   font-family:var(--font-body);
-  background:var(--bg);color:var(--text);
+  background-color:var(--bg);
+  background-image:radial-gradient(circle, var(--bg-dot) 1px, transparent 1px);
+  background-size:22px 22px;
+  color:var(--text);
   font-size:14px;line-height:1.6;
-  transition:background .3s,color .3s;
+  transition:background-color .3s,color .3s;
   overflow-x:hidden;
   max-width:100%;
 }
@@ -574,9 +582,10 @@ input[type="range"]:focus-visible { outline: 2px solid var(--navy); outline-offs
   .bottom-tab.active::before{ transform: scaleX(1) }
 
   .bottom-tab-label{
-    font-family: var(--font-body);
+    font-family: var(--font-display);
     font-size: 13px;
-    font-weight: 600;
+    font-weight: 700;
+    letter-spacing: -0.2px;
     color: var(--text3);
     transition: color .2s;
     line-height: 1.2;
@@ -587,6 +596,7 @@ input[type="range"]:focus-visible { outline: 2px solid var(--navy); outline-offs
   }
 
   .bottom-tab-sub{
+    font-family: var(--font-display);
     font-size: 9.5px;
     color: var(--text3);
     margin-top: 2px;
@@ -642,6 +652,17 @@ input[type="range"]:focus-visible { outline: 2px solid var(--navy); outline-offs
   margin:0 auto;box-shadow:0 32px 80px rgba(0,0,0,0.25);
   animation:popIn .35s cubic-bezier(.34,1.56,.64,1) forwards;overflow:hidden}
 @keyframes popIn{from{opacity:0;transform:translateY(20px) scale(0.97)}to{opacity:1;transform:none}}
+@media(max-width:600px){
+  .modal-backdrop{
+    padding: max(env(safe-area-inset-top,16px),16px) 12px max(env(safe-area-inset-bottom,16px),16px);
+    align-items:flex-start;
+    overflow-y:auto}
+  .modal-box{
+    max-height:calc(100dvh - max(env(safe-area-inset-top,16px),16px) - max(env(safe-area-inset-bottom,16px),16px) - 32px) !important}
+  .guide-pills-row{flex-wrap:nowrap !important;overflow-x:auto;-webkit-overflow-scrolling:touch;
+    scrollbar-width:none;padding-bottom:2px}
+  .guide-pills-row::-webkit-scrollbar{display:none}
+}
 @keyframes fadeIn{from{opacity:0}to{opacity:1}}
 
 /* ── Insight strips ─────────────────────────────────────── */

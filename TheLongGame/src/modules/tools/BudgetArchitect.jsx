@@ -328,7 +328,7 @@ export default function BudgetArchitect() {
                 <div style={{ width:10,height:10,borderRadius:3,background:cat.color,flexShrink:0 }} />
                 <input type="text" value={cat.name} onChange={e=>sbRename(i,e.target.value)} placeholder="Category name"
                   style={{ fontFamily:"var(--font-body)",fontSize:12.5,color:'var(--text)',background:'transparent',border:'none',borderBottom:'1.5px solid var(--border)',outline:'none',flex:1,paddingBottom:2,transition:'border-color .15s',minWidth:0 }} />
-                <input type="number" value={cat.pct} min={0} max={100} step={1} onChange={e=>sbSetPct(i,e.target.value)} inputMode="decimal"
+                <input type="number" defaultValue={cat.pct} min={0} max={100} step={1} onBlur={e=>sbSetPct(i,e.target.value)} inputMode="decimal"
                   style={{ fontFamily:"var(--font-mono)",fontSize:13,fontWeight:500,color:'var(--text)',background:'var(--surface2)',border:'1px solid var(--border)',borderRadius:5,padding:'3px 8px',width:54,textAlign:'right',outline:'none',MozAppearance:'textfield',flexShrink:0 }} />
                 <span style={{ fontFamily:"var(--font-mono)",fontSize:11,color:'var(--text3)',minWidth:72,textAlign:'right' }}>{fmtShort(Math.round(monthlyIncome*cat.pct/100))}</span>
                 {sbCats.length > 2 && (

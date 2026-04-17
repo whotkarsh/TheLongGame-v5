@@ -92,8 +92,8 @@ export default function OnRoadCalc({ onResult }) {
             <div style={{ fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.6px', color: 'var(--text3)', marginBottom: 5 }}>Ex-Showroom Price</div>
             <div style={{ position: 'relative', marginBottom: 6 }}>
               <span style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', fontFamily: "var(--font-mono)", fontSize: 13, color: 'var(--text3)', pointerEvents: 'none' }}>₹</span>
-              <input type="number" value={exShow}
-                onChange={e => setExShow(Math.max(0, +e.target.value))}
+              <input type="number" defaultValue={exShow}
+                onBlur={e => { const v = +e.target.value; if (!isNaN(v) && v >= 0) setExShow(v); }}
                 inputMode="decimal"
                 style={{ width: '100%', fontFamily: "var(--font-mono)", fontSize: 16, fontWeight: 700, color: 'var(--text)', background: 'var(--surface2)', border: '1.5px solid var(--border)', borderRadius: 8, padding: '8px 14px 8px 30px', outline: 'none', MozAppearance: 'textfield' }} />
             </div>

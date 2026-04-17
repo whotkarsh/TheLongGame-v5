@@ -225,7 +225,7 @@ function AppInner() {
             activeId={currentTier}
             onSelect={switchTier}
             className="tier1-seg"
-            renderTab={(tab) => <span style={{ fontFamily:"var(--font-body)", fontSize:12, fontWeight:500 }}>{tab.name}</span>}
+            renderTab={(tab) => <span style={{ fontFamily:"var(--font-display)", fontSize:13, fontWeight:700, letterSpacing:'-0.2px' }}>{tab.name}</span>}
           />
           {currentTier==='planners' && <span className="tools-tier-badge">Investment · Retirement · Goals</span>}
           {currentTier==='tools'    && <span className="tools-tier-badge">Financial Decision Calculators</span>}

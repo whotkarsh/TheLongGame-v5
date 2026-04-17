@@ -15,12 +15,17 @@ export function AppProvider({ children }) {
   const [currentMode,  setCurrentMode]  = useState('mf');
   const [allocs, setAllocs] = useState(() => {
     const saved = lsGet(LS_KEY + '_allocs');
-    return saved || DEFAULT_ALLOCS.map(a => ({ ...a }));
+    if (saved) {
+      const savedPct = Object.fromEntries(saved.map(a => [a.id, a.pct]));
+      // Always rebuild from DEFAULT_ALLOCS so new funds and updated metadata appear;
+      // only preserve the user's saved pct values.
+      return DEFAULT_ALLOCS.map(def => ({ ...def, pct: savedPct[def.id] ?? def.pct }));
+    }
+    return DEFAULT_ALLOCS.map(a => ({ ...a }));
   });
   const [globalSlabRate, setGlobalSlabRate] = useState(0.30);
   const [regime,       setRegime]       = useState(() => lsGet('tlg_regime', 'new'));
   const [annualIncome, setAnnualIncome] = useState(() => lsGet('tlg_annual_income', 0));
-  const [healthProfile, setHealthProfile] = useState('aggressive');
   const [goalType,     setGoalType]     = useState('retirement');
 
   // Apply color mode to root element
@@ -77,7 +82,6 @@ export function AppProvider({ children }) {
       globalSlabRate, setGlobalSlabRate,
       regime, setRegime,
       annualIncome, setAnnualIncome,
-      healthProfile, setHealthProfile,
       goalType, setGoalType,
     }}>
       {children}

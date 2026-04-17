@@ -230,11 +230,11 @@ export default function DebtStrategies() {
                   <input value={d.name} onChange={e=>updateDebt(i,'name',e.target.value)}
                     style={{ fontFamily:"var(--font-body)", fontSize:12.5, color:'var(--text)', background:'var(--surface2)', border:'1px solid var(--border)', borderRadius:5, padding:'5px 8px', width:'100%', outline:'none' }} />
                 </div>
-                <input type="number" value={d.balance} onChange={e=>updateDebt(i,'balance',e.target.value)} inputMode="decimal" style={inputStyle} />
-                <input type="number" value={d.rate}    onChange={e=>updateDebt(i,'rate',e.target.value)}    inputMode="decimal" style={inputStyle} />
+                <input type="number" defaultValue={d.balance} onBlur={e=>updateDebt(i,'balance',e.target.value)} inputMode="decimal" style={inputStyle} />
+                <input type="number" defaultValue={d.rate}    onBlur={e=>updateDebt(i,'rate',e.target.value)}    inputMode="decimal" style={inputStyle} />
                 {isCC
                   ? <div style={{ textAlign:'right', fontSize:11, color:'var(--text3)', fontFamily:"var(--font-mono)" }}>{fmtShort(autoMin)}<br/><span style={{fontSize:9}}>5% auto</span></div>
-                  : <input type="number" value={d.min} onChange={e=>updateDebt(i,'min',e.target.value)} inputMode="decimal" style={inputStyle} />
+                  : <input type="number" defaultValue={d.min} onBlur={e=>updateDebt(i,'min',e.target.value)} inputMode="decimal" style={inputStyle} />
                 }
                 <button onClick={() => toggleType(i)}
                   style={{ fontFamily:"var(--font-mono)", fontSize:10, fontWeight:700, padding:'4px 8px', borderRadius:20, border:`1px solid ${isCC?'var(--red-border)':'var(--navy-border)'}`, background:isCC?'var(--red-dim)':'var(--navy-dim)', color:isCC?'var(--red)':'var(--navy)', cursor:'pointer', whiteSpace:'nowrap', textAlign:'center' }}>
@@ -262,7 +262,7 @@ export default function DebtStrategies() {
                   {[['Balance (₹)', 'balance'], ['Rate (%)', 'rate']].map(([lbl, field]) => (
                     <div key={field}>
                       <div style={{ fontSize:11, color:'var(--text3)', marginBottom:3, textTransform:'uppercase', letterSpacing:'0.4px' }}>{lbl}</div>
-                      <input type="number" value={d[field]} onChange={e=>updateDebt(i,field,e.target.value)} inputMode="decimal"
+                      <input type="number" defaultValue={d[field]} onBlur={e=>updateDebt(i,field,e.target.value)} inputMode="decimal"
                         style={{ ...inputStyle, width:'100%', textAlign:'left' }} />
                     </div>
                   ))}
@@ -270,7 +270,7 @@ export default function DebtStrategies() {
                     <div style={{ fontSize:11, color:'var(--text3)', marginBottom:3, textTransform:'uppercase', letterSpacing:'0.4px' }}>Payment (₹)</div>
                     {isCC
                       ? <div style={{ fontSize:13, color:'var(--text3)', fontFamily:"var(--font-mono)", padding:'5px 0' }}>{fmtShort(autoMin)} (5% auto)</div>
-                      : <input type="number" value={d.min} onChange={e=>updateDebt(i,'min',e.target.value)} inputMode="decimal" style={{ ...inputStyle, textAlign:'left' }} />
+                      : <input type="number" defaultValue={d.min} onBlur={e=>updateDebt(i,'min',e.target.value)} inputMode="decimal" style={{ ...inputStyle, textAlign:'left' }} />
                     }
                   </div>
                 </div>
