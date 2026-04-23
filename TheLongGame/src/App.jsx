@@ -202,7 +202,21 @@ function AppInner() {
         <div className="hdr">
           <div>
             <h1>The Long Game, <span className="title-accent">Engineered</span></h1>
-            <p>{info.subtitle}</p>
+            {(() => {
+              const parts = info.subtitle.split(' · ');
+              const movie = parts[0];
+              const funcDesc = parts.slice(1, -1).join(' · ');
+              const fy = parts[parts.length - 1];
+              return (
+                <div style={{ marginTop: 7 }}>
+                  <div style={{ display:'flex', alignItems:'baseline', gap:10, flexWrap:'wrap' }}>
+                    <span style={{ fontFamily:'var(--font-display)', fontSize:14, fontWeight:700, color:'var(--text)', letterSpacing:'-0.2px', lineHeight:1.3 }}>{funcDesc}</span>
+                    <span style={{ fontFamily:'var(--font-mono)', fontSize:10, color:'var(--text3)', letterSpacing:'0.5px' }}>{fy}</span>
+                  </div>
+                  <div style={{ marginTop:3, fontSize:10, color:'var(--text3)', textTransform:'uppercase', letterSpacing:'1.6px', fontWeight:500 }}>{movie}</div>
+                </div>
+              );
+            })()}
           </div>
           <div style={{ display:'flex', gap:8, alignItems:'center', flexWrap:'wrap' }}>
             <button onClick={() => setShowTour(true)} className="hdr-btn" title="Take the tour">
