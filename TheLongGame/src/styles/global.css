@@ -843,6 +843,7 @@ input[type="range"]:focus-visible { outline: 2px solid var(--navy); outline-offs
    MOBILE APP BAR — native-style sticky top bar
    ══════════════════════════════════════════════════════════ */
 .mobile-app-bar{display:none}
+.guide-sheet-handle{display:none}
 
 @media(max-width:768px){
   .mobile-app-bar{
@@ -953,4 +954,26 @@ input[type="range"]:focus-visible { outline: 2px solid var(--navy); outline-offs
   /* 5. Bottom tab spring tap — feels physical */
   .bottom-tab{transition:transform .12s cubic-bezier(.34,1.56,.64,1)}
   .bottom-tab:active{transform:scale(0.88)}
+
+  /* 6. Guide modal → bottom sheet on mobile */
+  .guide-sheet-handle{display:block}
+  .guide-backdrop{
+    align-items:flex-end !important;
+    padding:0 !important;
+    overflow-y:hidden !important;
+  }
+  .guide-sheet{
+    border-radius:20px 20px 0 0 !important;
+    max-height:92dvh !important;
+    max-width:100% !important;
+    width:100% !important;
+    margin:0 !important;
+    padding-bottom:env(safe-area-inset-bottom,0px);
+    animation:sheetUp .32s cubic-bezier(.25,.46,.45,.94) forwards !important;
+  }
+  .guide-sheet-handle{
+    padding:10px 0 4px;
+    flex-shrink:0;
+    cursor:grab;
+  }
 }

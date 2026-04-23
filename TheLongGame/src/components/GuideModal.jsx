@@ -14,8 +14,13 @@ export default function GuideModal({ onClose }) {
   }
 
   return (
-    <div className="modal-backdrop" onClick={e => { if (e.target === e.currentTarget) onClose(); }}>
-      <div className="modal-box" style={{ maxWidth: 720, display:'flex', flexDirection:'column', maxHeight:'88dvh' }}>
+    <div className="modal-backdrop guide-backdrop" onClick={e => { if (e.target === e.currentTarget) onClose(); }}>
+      <div className="modal-box guide-sheet" style={{ maxWidth: 720, display:'flex', flexDirection:'column', maxHeight:'88dvh' }}>
+
+        {/* Drag handle — visible on mobile only */}
+        <div className="guide-sheet-handle" aria-hidden="true">
+          <div style={{ width:36, height:4, borderRadius:2, background:'var(--border)', margin:'0 auto' }} />
+        </div>
 
         {/* Header */}
         <div style={{ display:'flex', justifyContent:'space-between', alignItems:'flex-start', padding:'20px 22px 16px', borderBottom:'1px solid var(--border)', flexShrink:0 }}>
