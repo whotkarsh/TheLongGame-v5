@@ -832,9 +832,9 @@ input[type="range"]:focus-visible { outline: 2px solid var(--navy); outline-offs
   .ctrl-num{
     grid-area:num;
     font-size:11px;width:100%;min-width:0;max-width:100%;
-    padding:3px 6px;box-sizing:border-box;
+    padding:3px 6px;box-sizing:border-box;align-self:center;
   }
-  .ctrl-row > input[type=range]{grid-area:slider;width:100%}
+  .ctrl-row > input[type=range]{grid-area:slider;width:100%;align-self:center}
   .ctrl-row > div:last-child{grid-column:1/-1}
   /* alloc-amt hidden on very small — too crowded */
   .alloc-amt{display:none}
