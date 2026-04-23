@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import ResetButton from '../../components/ResetButton';
+import ModulePDFExport from '../../components/ModulePDFExport';
 import { useIsMobile } from '../../hooks/useIsMobile';
 import { Line } from 'react-chartjs-2';
 import {
@@ -11,7 +12,7 @@ import ConceptCard from '../../components/ConceptCard';
 import AnimatedNumber from '../../components/AnimatedNumber';
 import { fmtShort, lsGet, lsSet } from '../../utils/finance';
 import { useApp } from '../../hooks/useAppState';
-import { chartOpts } from '../../utils/chartHelpers';
+import { chartOpts, cssVar } from '../../utils/chartHelpers';
 
 ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, Filler, Tooltip);
 
@@ -58,6 +59,8 @@ export default function FIRECalculator() {
   const [swr,     setSwr]     = useState(3.5);
   const [postRet, setPostRet] = useState(8);
 
+  useEffect(() => { setAge(lsGet('tlg_fire_age', 30)); setExp(lsGet('tlg_fire_exp', 60000)); setCorpus(lsGet('tlg_fire_corpus', 1000000)); setSip(lsGet('tlg_fire_sip', 50000)); setRet(12); setInfl(6); setSwr(3.5); setPostRet(8); }, [resetKey]);
+
   const annualExp  = exp * 12;
 
   // Today's FIRE target (today's expenses) — used as baseline
@@ -103,8 +106,8 @@ export default function FIRECalculator() {
   const accChart = {
     labels: accLabels,
     datasets: [
-      { label: 'Portfolio value', data: accData,       borderColor: 'var(--navy)',  backgroundColor: 'rgba(27,58,107,0.07)', borderWidth: 2, fill: true,  tension: 0.3, pointRadius: 0 },
-      { label: 'FIRE target',     data: accTargetLine, borderColor: 'var(--green)', backgroundColor: 'transparent',          borderWidth: 1.5, borderDash: [5, 4], fill: false, pointRadius: 0 },
+      { label: 'Portfolio value', data: accData,       borderColor: cssVar('--navy'),  backgroundColor: cssVar('--navy-dim'), borderWidth: 2,   fill: true,  tension: 0.3, pointRadius: 0 },
+      { label: 'FIRE target',     data: accTargetLine, borderColor: cssVar('--green'), backgroundColor: 'transparent',        borderWidth: 1.5, borderDash: [5, 4], fill: false, pointRadius: 0 },
     ],
   };
 
@@ -121,9 +124,9 @@ export default function FIRECalculator() {
   const survChart = {
     labels: survLabels,
     datasets: [
-      { label: '3% SWR', data: surv3, borderColor: 'var(--green)', backgroundColor: 'rgba(42,140,122,0.05)', borderWidth: 2, fill: true,  tension: 0.3, pointRadius: 0 },
-      { label: '4% SWR', data: surv4, borderColor: 'var(--navy)',  backgroundColor: 'rgba(27,58,107,0.05)',  borderWidth: 2, fill: true,  tension: 0.3, pointRadius: 0 },
-      { label: '5% SWR', data: surv5, borderColor: 'var(--red)',   backgroundColor: 'rgba(192,57,43,0.05)',  borderWidth: 2, fill: true,  tension: 0.3, pointRadius: 0 },
+      { label: '3% SWR', data: surv3, borderColor: cssVar('--green'), backgroundColor: cssVar('--green-dim'), borderWidth: 2, fill: true,  tension: 0.3, pointRadius: 0 },
+      { label: '4% SWR', data: surv4, borderColor: cssVar('--navy'),  backgroundColor: cssVar('--navy-dim'),  borderWidth: 2, fill: true,  tension: 0.3, pointRadius: 0 },
+      { label: '5% SWR', data: surv5, borderColor: cssVar('--red'),   backgroundColor: cssVar('--red-dim'),   borderWidth: 2, fill: true,  tension: 0.3, pointRadius: 0 },
     ],
   };
 
@@ -161,7 +164,23 @@ export default function FIRECalculator() {
         ]}
         footer="Enter your age, monthly expenses, current corpus, and savings. The tool tells you when you hit FIRE, whether you've already crossed Coast FIRE, and how long the corpus survives in retirement."
       />
-      <div style={{ display:'flex', justifyContent:'flex-end', marginBottom:8 }}>
+      <div style={{ display:'flex', justifyContent:'flex-end', gap:8, marginBottom:8 }}>
+        <ModulePDFExport
+          moduleName="FIRECalculator"
+          accentColor="var(--green)"
+          heroValue={fireAge ? fireAge : '—'}
+          heroLabel="Potential FIRE Age"
+          inputs={[
+            { label: 'Current Age', value: age },
+            { label: 'Annual Expense', value: fmtShort(annualExp) },
+            { label: 'Monthly SIP', value: fmtShort(sip) },
+            { label: 'Expected Return', value: ret + '%' },
+          ]}
+          results={[
+            { label: 'FIRE Corpus Needed', value: fmtShort(fiTarget), badge: isCoastFIRE ? 'Coast Ready' : 'In Progress', badgeBg: isCoastFIRE ? 'rgba(42,140,122,0.15)' : 'rgba(184,134,11,0.15)', badgeColor: isCoastFIRE ? '#2a8c7a' : '#b8860b' },
+            { label: 'Safe Withdrawal Rate (SWR)', value: swr + '%', color: '#6b6560' },
+          ]}
+        />
         <ResetButton
           keys={['tlg_fire_age', 'tlg_fire_exp', 'tlg_fire_corpus', 'tlg_fire_sip']}
           onReset={() => setResetKey(k => k + 1)}
@@ -176,28 +195,28 @@ export default function FIRECalculator() {
       {/* Hero arrival block */}
       {corpus >= fiTarget ? (
         <div style={{ borderRadius: 'var(--r)', padding: '20px 22px', marginBottom: 18, display: 'flex', alignItems: 'center', gap: 20, flexWrap: 'wrap', border: '1.5px solid var(--green-border)', background: 'var(--green-dim)' }}>
-          <div style={{ fontFamily: "'Space Mono',monospace", fontSize: 48, fontWeight: 700, color: 'var(--green)', lineHeight: 1, flexShrink: 0 }}>NOW</div>
+          <div style={{ fontFamily: "var(--font-mono)", fontSize: 48, fontWeight: 700, color: 'var(--green)', lineHeight: 1, flexShrink: 0 }}>NOW</div>
           <div>
             <div style={{ fontSize: '10.5px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.8px', color: 'var(--green)', opacity: 0.8, marginBottom: 4 }}>You are already FI</div>
-            <div style={{ fontFamily: "'Syne',sans-serif", fontSize: 18, fontWeight: 800, color: 'var(--green)', marginBottom: 4 }}>Financial independence achieved</div>
+            <div style={{ fontFamily: "var(--font-display)", fontSize: 18, fontWeight: 800, color: 'var(--green)', marginBottom: 4 }}>Financial independence achieved</div>
             <div style={{ fontSize: 12, color: 'var(--text2)', lineHeight: 1.5 }}>Your corpus already exceeds your FIRE target. The only question now is whether you want to keep working — and for how long.</div>
           </div>
         </div>
       ) : heroDisplay !== null ? (
         <div style={{ borderRadius: 'var(--r)', padding: '20px 22px', marginBottom: 18, display: 'flex', alignItems: 'center', gap: 20, flexWrap: 'wrap', border: '1.5px solid var(--navy-border)', background: 'var(--navy-dim)' }}>
-          <div style={{ fontFamily: "'Space Mono',monospace", fontSize: 48, fontWeight: 700, color: 'var(--navy)', lineHeight: 1, flexShrink: 0 }}>{heroDisplay}</div>
+          <div style={{ fontFamily: "var(--font-mono)", fontSize: 48, fontWeight: 700, color: 'var(--navy)', lineHeight: 1, flexShrink: 0 }}>{heroDisplay}</div>
           <div>
             <div style={{ fontSize: '10.5px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.8px', color: 'var(--navy)', opacity: 0.8, marginBottom: 4 }}>Years to Financial Independence</div>
-            <div style={{ fontFamily: "'Syne',sans-serif", fontSize: 18, fontWeight: 800, color: 'var(--navy)', marginBottom: 4 }}>Age {fireAge} · {fireYear}</div>
+            <div style={{ fontFamily: "var(--font-display)", fontSize: 18, fontWeight: 800, color: 'var(--navy)', marginBottom: 4 }}>Age {fireAge} · {fireYear}</div>
             <div style={{ fontSize: 12, color: 'var(--text2)', lineHeight: 1.5 }}>At {ret}% return, saving {fmtShort(sip)}/month. Your corpus reaches {fmtShort(fiTarget)} in {heroDisplay}.</div>
           </div>
         </div>
       ) : (
         <div style={{ borderRadius: 'var(--r)', padding: '20px 22px', marginBottom: 18, display: 'flex', alignItems: 'center', gap: 20, flexWrap: 'wrap', border: '1.5px solid var(--red-border)', background: 'var(--red-dim)' }}>
-          <div style={{ fontFamily: "'Space Mono',monospace", fontSize: 48, fontWeight: 700, color: 'var(--red)', lineHeight: 1, flexShrink: 0 }}>∞</div>
+          <div style={{ fontFamily: "var(--font-mono)", fontSize: 48, fontWeight: 700, color: 'var(--red)', lineHeight: 1, flexShrink: 0 }}>∞</div>
           <div>
             <div style={{ fontSize: '10.5px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.8px', color: 'var(--red)', marginBottom: 4 }}>FIRE unreachable at current savings</div>
-            <div style={{ fontFamily: "'Syne',sans-serif", fontSize: 18, fontWeight: 800, color: 'var(--red)', marginBottom: 4 }}>Increase your monthly savings</div>
+            <div style={{ fontFamily: "var(--font-display)", fontSize: 18, fontWeight: 800, color: 'var(--red)', marginBottom: 4 }}>Increase your monthly savings</div>
             <div style={{ fontSize: 12, color: 'var(--text2)', lineHeight: 1.5 }}>The corpus never reaches the FIRE target within 100 years. You need to save more, spend less, or target a lower number.</div>
           </div>
         </div>
@@ -236,10 +255,10 @@ export default function FIRECalculator() {
 
           {fireAge !== null ? (
             <div style={{ background: 'var(--navy-dim)', border: '1px solid var(--navy-border)', borderRadius: 'var(--rs)', padding: '20px 22px', marginBottom: 18, display: 'flex', alignItems: 'center', gap: 20, flexWrap: 'wrap' }}>
-              <div style={{ fontFamily: "'Space Mono',monospace", fontSize: 54, fontWeight: 700, color: 'var(--navy)', lineHeight: 1, flexShrink: 0 }}>{fireAge}</div>
+              <div style={{ fontFamily: "var(--font-mono)", fontSize: 54, fontWeight: 700, color: 'var(--navy)', lineHeight: 1, flexShrink: 0 }}>{fireAge}</div>
               <div>
                 <div style={{ fontSize: 10, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.8px', color: 'var(--navy)', opacity: 0.7, marginBottom: 4 }}>Financial Independence Age</div>
-                <div style={{ fontFamily: "'Syne',sans-serif", fontSize: 20, fontWeight: 800, color: 'var(--navy)', marginBottom: 4 }}>{fireYear}</div>
+                <div style={{ fontFamily: "var(--font-display)", fontSize: 20, fontWeight: 800, color: 'var(--navy)', marginBottom: 4 }}>{fireYear}</div>
                 <div style={{ fontSize: 12, color: 'var(--text2)' }}>
                   in {Math.floor((months || 0) / 12)}yr {(months || 0) % 12}mo · corpus: {fmtShort(fiTarget)}
                 </div>
@@ -255,7 +274,7 @@ export default function FIRECalculator() {
           {/* Coast FIRE banner */}
           {isCoastFIRE && (
             <div style={{ display:'flex', alignItems:'center', gap:12, borderRadius:'var(--r)', padding:'14px 18px', marginBottom:18, border:'1.5px solid var(--green-border)', background:'var(--green-dim)' }}>
-              <div style={{ fontFamily:"'Space Mono',monospace", fontSize:20, color:'var(--green)', flexShrink:0 }}>∞</div>
+              <div style={{ fontFamily:"var(--font-mono)", fontSize:20, color:'var(--green)', flexShrink:0 }}>∞</div>
               <div style={{ fontSize:13, color:'var(--text2)', lineHeight:1.6 }}>
                 <strong style={{ color:'var(--text)' }}>You've crossed Coast FIRE.</strong> Your current corpus of {fmtShort(corpus)} is large enough to grow to {fmtShort(fiTarget)} on its own — even if you stop investing today. Every rupee you save from here is now optional.
               </div>
@@ -271,11 +290,11 @@ export default function FIRECalculator() {
               return (
                 <div key={v.key} style={{ background: 'var(--surface2)', borderRadius: 'var(--rs)', padding: '12px 10px', borderTop: `2px solid ${v.color}` }}>
                   <div style={{ fontSize: 9.5, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.8px', color: v.color, marginBottom: 4 }}>{v.label}</div>
-                  <div style={{ fontFamily: "'Space Mono',monospace", fontSize: 20, fontWeight: 700, color: 'var(--text)', lineHeight: 1, marginBottom: 4 }}>
+                  <div style={{ fontFamily: "var(--font-mono)", fontSize: 20, fontWeight: 700, color: 'var(--text)', lineHeight: 1, marginBottom: 4 }}>
                     {a !== null ? 'Age ' + a : '>100yr'}
                   </div>
                   <div style={{ fontSize: '10.5px', color: 'var(--text2)', marginBottom: 2 }}>{inflAdj ? fmtShort(inflAdj) : '—'}</div>
-                  <div style={{ fontSize: 10, color: 'var(--text3)' }}>{v.pct}% of expenses · infl-adj</div>
+                  <div style={{ fontSize: 11, color: 'var(--text3)' }}>{v.pct}% of expenses · infl-adj</div>
                 </div>
               );
             })}
@@ -287,7 +306,7 @@ export default function FIRECalculator() {
               Inflation-adjusted FIRE corpus at {swr}% SWR
               {yearsToFIRE > 0 && <span> · in {Math.round(yearsToFIRE)} yrs at {infl}% inflation</span>}
             </div>
-            <div style={{ fontFamily: "'Space Mono',monospace", fontSize: 24, fontWeight: 500, color: 'var(--text)', lineHeight: 1 }}>{fmtShort(fiTarget)}</div>
+            <div style={{ fontFamily: "var(--font-mono)", fontSize: 24, fontWeight: 500, color: 'var(--text)', lineHeight: 1 }}>{fmtShort(fiTarget)}</div>
             <div style={{ fontSize: 11, color: 'var(--text3)', marginTop: 4 }}>
               Today's expenses {fmtShort(annualExp)}/yr → {fmtShort(Math.round(inflatedAnnExp))}/yr at retirement ÷ {swr}%
             </div>

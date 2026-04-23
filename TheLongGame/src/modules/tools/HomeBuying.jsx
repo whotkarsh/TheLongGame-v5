@@ -1,5 +1,6 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import ResetButton from '../../components/ResetButton';
+import ModulePDFExport from '../../components/ModulePDFExport';
 import { useIsMobile } from '../../hooks/useIsMobile';
 import { Line } from 'react-chartjs-2';
 import { Chart as ChartJS, CategoryScale, LinearScale, PointElement, LineElement, Filler, Tooltip } from 'chart.js';
@@ -9,7 +10,7 @@ import AmortTable, { buildAmortSchedule } from '../../components/AmortTable';
 import AnimatedNumber from '../../components/AnimatedNumber';
 import { fmtShort, fmtFull, calcEMI, lsGet, lsSet } from '../../utils/finance';
 import { useApp } from '../../hooks/useAppState';
-import { chartOpts } from '../../utils/chartHelpers';
+import { chartOpts, cssVar } from '../../utils/chartHelpers';
 
 ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, Filler, Tooltip);
 
@@ -30,6 +31,7 @@ export default function HomeBuying() {
   const [ri,     setRi]     = useState(6);
 
   useEffect(() => setRawPrice(String(price)), [price]);
+  useEffect(() => { setPrice(lsGet('tlg_hb_price', 10000000)); setIncome(lsGet('tlg_hb_income', 100000)); setRent(lsGet('tlg_hb_rent', 25000)); setDown(20); setRate(8.75); setTenure(20); setAppr(5); setRi(6); }, [resetKey]);
 
   const downAmt   = price * down / 100;
   const loanAmt   = Math.max(0, price - downAmt);
@@ -88,8 +90,8 @@ export default function HomeBuying() {
   const rvbData = {
     labels: rvbLabels,
     datasets: [
-      { label: 'Buy (net cost)',   data: buyData,  borderColor: 'var(--navy)', backgroundColor: 'rgba(27,58,107,0.06)',  borderWidth: 2, fill: true,  tension: 0.3, pointRadius: 0 },
-      { label: 'Rent (cumulative)', data: rentData, borderColor: 'var(--gold)', backgroundColor: 'rgba(184,134,11,0.05)', borderWidth: 2, fill: true,  tension: 0.3, pointRadius: 0 },
+      { label: 'Buy (net cost)',    data: buyData,  borderColor: cssVar('--navy'), backgroundColor: cssVar('--navy-dim'), borderWidth: 2, fill: true,  tension: 0.3, pointRadius: 0 },
+      { label: 'Rent (cumulative)', data: rentData, borderColor: cssVar('--gold'), backgroundColor: cssVar('--gold-dim'), borderWidth: 2, fill: true,  tension: 0.3, pointRadius: 0 },
     ],
   };
 
@@ -135,7 +137,23 @@ export default function HomeBuying() {
         ]}
         footer="Enter your home price, income, and loan details. The tool scores your purchase, shows the true upfront cost, and tells you when buying beats renting."
       />
-      <div style={{ display:'flex', justifyContent:'flex-end', marginBottom:8 }}>
+      <div style={{ display:'flex', justifyContent:'flex-end', gap:8, marginBottom:8 }}>
+        <ModulePDFExport
+          moduleName="HomeBuying"
+          accentColor="var(--green)"
+          heroValue={fmtShort(emi)}
+          heroLabel="Monthly EMI"
+          inputs={[
+            { label: 'Property Price', value: fmtShort(price) },
+            { label: 'Down Payment', value: down + '%' },
+            { label: 'Loan Tenure', value: tenure + ' yrs' },
+            { label: 'Interest Rate', value: rate.toFixed(2) + '%' },
+          ]}
+          results={[
+            { label: 'EMI % of Income', value: emiPct.toFixed(1) + '%', badge: r1pass ? '✓ Safe' : r1warn ? '⚠ Tight' : '✗ Heavy', badgeBg: r1pass ? 'rgba(42,140,122,0.15)' : r1warn ? 'rgba(184,134,11,0.15)' : 'rgba(192,57,43,0.15)', badgeColor: r1pass ? '#2a8c7a' : r1warn ? '#b8860b' : '#c0392b' },
+            { label: 'Price / Annual Income', value: piRatio.toFixed(1) + 'x', color: '#6b6560' },
+          ]}
+        />
         <ResetButton
           keys={['tlg_hb_price', 'tlg_hb_income', 'tlg_hb_rent']}
           onReset={() => setResetKey(k => k + 1)}
@@ -149,20 +167,20 @@ export default function HomeBuying() {
         <div className="card">
           <div className="card-title">◈ Property & Income</div>
           <div style={{ marginBottom: 14 }}>
-            <div style={{ fontSize: '10.5px', color: 'var(--text3)', marginBottom: 4, fontWeight: 500, textTransform: 'uppercase', letterSpacing: '0.6px' }}>Home Price (₹)</div>
+            <div style={{ fontSize: 11, color: 'var(--text3)', marginBottom: 4, fontWeight: 500, textTransform: 'uppercase', letterSpacing: '0.6px' }}>Home Price (₹)</div>
             <div style={{ position: 'relative', marginBottom: 6 }}>
-              <span style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', fontFamily: "'Space Mono',monospace", fontSize: 14, color: 'var(--text3)', pointerEvents: 'none' }}>₹</span>
+              <span style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', fontFamily: "var(--font-mono)", fontSize: 14, color: 'var(--text3)', pointerEvents: 'none' }}>₹</span>
               <input type="number" value={rawPrice}
                 onChange={e => setRawPrice(e.target.value)}
                 onBlur={() => { const v = parseFloat(rawPrice); const val = isNaN(v) || v < 0 ? price : v; setRawPrice(String(val)); setPrice(val); lsSet('tlg_hb_price', val); }}
                 onKeyDown={e => { if (e.key === 'Enter') e.target.blur(); }}
                 inputMode="decimal"
-                style={{ width: '100%', fontFamily: "'Space Mono',monospace", fontSize: 18, fontWeight: 700, color: 'var(--text)', background: 'var(--surface2)', border: '1.5px solid var(--border)', borderRadius: 'var(--r)', padding: '9px 14px 9px 32px', outline: 'none', MozAppearance: 'textfield' }} />
+                style={{ width: '100%', fontFamily: "var(--font-mono)", fontSize: 18, fontWeight: 700, color: 'var(--text)', background: 'var(--surface2)', border: '1.5px solid var(--border)', borderRadius: 'var(--r)', padding: '9px 14px 9px 32px', outline: 'none', MozAppearance: 'textfield' }} />
             </div>
             <div style={{ display: 'flex', gap: 5, flexWrap: 'wrap' }}>
               {[3000000,5000000,7500000,10000000,15000000,20000000].map(v => (
                 <button key={v} onClick={() => { setPrice(v); lsSet('tlg_hb_price', v); }}
-                  style={{ fontFamily: "'Space Mono',monospace", fontSize: '10.5px', padding: '4px 8px', borderRadius: 20, border: `1px solid ${price === v ? 'var(--navy-border)' : 'var(--border)'}`, background: price === v ? 'var(--navy-light)' : 'var(--surface2)', color: price === v ? 'var(--navy)' : 'var(--text2)', cursor: 'pointer' }}>{fmtShort(v)}</button>
+                  style={{ fontFamily: "var(--font-mono)", fontSize: '10.5px', padding: '4px 8px', borderRadius: 20, border: `1px solid ${price === v ? 'var(--navy-border)' : 'var(--border)'}`, background: price === v ? 'var(--navy-light)' : 'var(--surface2)', color: price === v ? 'var(--navy)' : 'var(--text2)', cursor: 'pointer' }}>{fmtShort(v)}</button>
               ))}
             </div>
           </div>
@@ -204,9 +222,9 @@ export default function HomeBuying() {
             <div key={i} style={{ borderRadius: 'var(--r)', padding: '18px 16px', border: `1.5px solid ${br[r.state]}`, background: bg[r.state], position: 'relative', overflow: 'hidden' }}>
               <div style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 3, background: c[r.state] }} />
               <div style={{ fontSize: 11, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.5px', color: c[r.state], marginBottom: 6 }}>{r.rule}</div>
-              <div style={{ fontFamily: "'Syne',sans-serif", fontSize: 18, fontWeight: 800, color: 'var(--text)', marginBottom: 6 }}>{r.verdict}</div>
-              <div style={{ fontFamily: "'Space Mono',monospace", fontSize: 13, color: 'var(--text2)', marginBottom: 4 }}>{r.actual}</div>
-              <div style={{ fontSize: '10.5px', color: 'var(--text3)' }}>{r.target}</div>
+              <div style={{ fontFamily: "var(--font-display)", fontSize: 18, fontWeight: 800, color: 'var(--text)', marginBottom: 6 }}>{r.verdict}</div>
+              <div style={{ fontFamily: "var(--font-mono)", fontSize: 13, color: 'var(--text2)', marginBottom: 4 }}>{r.actual}</div>
+              <div style={{ fontSize: 11, color: 'var(--text3)' }}>{r.target}</div>
             </div>
           );
         })}
@@ -225,14 +243,14 @@ export default function HomeBuying() {
           ].map((row, i) => (
             <div key={i} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', padding: '6px 0', borderBottom: '0.5px solid var(--border-light)' }}>
               <span style={{ fontSize: 12.5, color: 'var(--text2)' }}>
-                {row.lbl}{row.note && <span style={{ fontSize: 10, color: 'var(--text3)', marginLeft: 6 }}>{row.note}</span>}
+                {row.lbl}{row.note && <span style={{ fontSize: 11, color: 'var(--text3)', marginLeft: 6 }}>{row.note}</span>}
               </span>
-              <span style={{ fontFamily: "'Space Mono',monospace", fontSize: 12, color: 'var(--text)' }}>{row.val}</span>
+              <span style={{ fontFamily: "var(--font-mono)", fontSize: 13, color: 'var(--text)' }}>{row.val}</span>
             </div>
           ))}
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', paddingTop: 10, marginTop: 4, borderTop: '2px solid var(--border)' }}>
             <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--text)' }}>Cash needed on Day 1</span>
-            <span style={{ fontFamily: "'Space Mono',monospace", fontSize: 16, fontWeight: 700, color: 'var(--navy)' }}>{fmtShort(upfront)}</span>
+            <span style={{ fontFamily: "var(--font-mono)", fontSize: 16, fontWeight: 700, color: 'var(--navy)' }}>{fmtShort(upfront)}</span>
           </div>
           <div style={{ marginTop: 12, padding: '10px 12px', background: 'var(--surface2)', borderRadius: 'var(--rs)', fontSize: '11.5px', color: 'var(--text2)' }}>
             Annual running cost: <strong>{fmtFull(maintenance)}</strong> maintenance (1% of value) + property tax + society charges. Ownership costs ~1.5–2% of property value every year beyond the EMI.
@@ -244,12 +262,12 @@ export default function HomeBuying() {
           <div style={{ marginBottom: 14 }}>
             <div style={{ borderRadius: 'var(--r)', padding: '16px 18px', border: '1.5px solid var(--navy-border)', background: 'var(--navy-dim)', marginBottom: 10 }}>
               <div style={{ fontSize: 10, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.8px', color: 'var(--navy)', marginBottom: 6 }}>35% EMI Rule — Max Home Price</div>
-              <div style={{ fontFamily: "'Space Mono',monospace", fontSize: 22, fontWeight: 700, color: 'var(--navy)', lineHeight: 1, marginBottom: 6 }}>{fmtShort(maxPrice35)}</div>
+              <div style={{ fontFamily: "var(--font-mono)", fontSize: 22, fontWeight: 700, color: 'var(--navy)', lineHeight: 1, marginBottom: 6 }}>{fmtShort(maxPrice35)}</div>
               <div style={{ fontSize: '11.5px', color: 'var(--text2)', lineHeight: 1.5 }}>EMI budget: {fmtFull(emiBudget35)}/mo at {rate}% for {tenure} yrs, 20% down. Based on 35% of monthly take-home.</div>
             </div>
             <div style={{ borderRadius: 'var(--r)', padding: '16px 18px', border: '1.5px solid var(--border)', background: 'var(--surface)' }}>
-              <div style={{ fontSize: 10, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.8px', color: 'var(--text3)', marginBottom: 6 }}>5× Income Rule — Max Price</div>
-              <div style={{ fontFamily: "'Space Mono',monospace", fontSize: 22, fontWeight: 700, color: 'var(--text)', lineHeight: 1, marginBottom: 6 }}>{fmtShort(maxPrice5x)}</div>
+              <div style={{ fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.8px', color: 'var(--text3)', marginBottom: 6 }}>5× Income Rule — Max Price</div>
+              <div style={{ fontFamily: "var(--font-mono)", fontSize: 22, fontWeight: 700, color: 'var(--text)', lineHeight: 1, marginBottom: 6 }}>{fmtShort(maxPrice5x)}</div>
               <div style={{ fontSize: '11.5px', color: 'var(--text2)', lineHeight: 1.5 }}>Simpler ceiling: home price ≤ 5× annual take-home ({fmtShort(income * 12)}/yr). Above 7× is stretched; above 10× is extreme.</div>
             </div>
           </div>
@@ -280,7 +298,7 @@ export default function HomeBuying() {
         <div className="card" style={{ marginBottom: 18 }}>
           <div className="card-title">
             <span>◈ Loan Amortisation</span>
-            <span style={{ fontSize: 12, fontFamily: "'Space Mono',monospace", fontWeight: 400, color: 'var(--text3)' }}>EMI: {fmtFull(emi)} · Total interest: {fmtShort(totalInt)}</span>
+            <span style={{ fontSize: 13, fontFamily: "var(--font-mono)", fontWeight: 400, color: 'var(--text3)' }}>EMI: {fmtFull(emi)} · Total interest: {fmtShort(totalInt)}</span>
           </div>
           <AmortTable rows={amortRows} maxRows={8} />
         </div>

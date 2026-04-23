@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import ResetButton from '../../components/ResetButton';
+import ModulePDFExport from '../../components/ModulePDFExport';
 import { Line } from 'react-chartjs-2';
 import { Chart as ChartJS, CategoryScale, LinearScale, PointElement, LineElement, Filler, Tooltip } from 'chart.js';
 import SliderControl from '../../components/SliderControl';
@@ -7,7 +8,7 @@ import ConceptCard from '../../components/ConceptCard';
 import AnimatedNumber from '../../components/AnimatedNumber';
 import { fmtShort, fmtFull, lsGet, lsSet } from '../../utils/finance';
 import { useApp } from '../../hooks/useAppState';
-import { chartOpts } from '../../utils/chartHelpers';
+import { chartOpts, cssVar } from '../../utils/chartHelpers';
 
 ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, Filler, Tooltip);
 
@@ -19,6 +20,8 @@ export default function CreditCardTrap() {
   const [rate,   setRate]   = useState(lsGet('tlg_cc_rate', 36));
   const [minPct, setMinPct] = useState(5);
   const [fixed,  setFixed]  = useState(5000);
+
+  useEffect(() => { setBal(lsGet('tlg_cc_bal', 50000)); setRate(lsGet('tlg_cc_rate', 36)); setMinPct(5); setFixed(5000); }, [resetKey]);
 
   const monthlyRate = rate / 12 / 100;
 
@@ -45,8 +48,8 @@ export default function CreditCardTrap() {
   const decayData = {
     labels: Array.from({ length: maxMo }, (_, i) => 'Mo ' + (i+1)),
     datasets: [
-      { label:'Min payment balance', data: minSim.schedule.map(s=>s.balance), borderColor:'var(--red)', backgroundColor:'rgba(192,57,43,0.07)', borderWidth:2, fill:true, tension:0.3, pointRadius:0 },
-      { label:`Fixed ${fmtShort(fixed)}/mo`, data: fixedSim.schedule.map(s=>s.balance), borderColor:'var(--navy)', backgroundColor:'transparent', borderWidth:2, fill:false, tension:0.3, pointRadius:0 },
+      { label:'Min payment balance', data: minSim.schedule.map(s=>s.balance), borderColor:cssVar('--red'), backgroundColor:cssVar('--red-dim'), borderWidth:2, fill:true, tension:0.3, pointRadius:0 },
+      { label:`Fixed ${fmtShort(fixed)}/mo`, data: fixedSim.schedule.map(s=>s.balance), borderColor:cssVar('--navy'), backgroundColor:'transparent', borderWidth:2, fill:false, tension:0.3, pointRadius:0 },
     ],
   };
 
@@ -62,7 +65,22 @@ export default function CreditCardTrap() {
         ]}
         footer="Enter your balance and interest rate to see the true cost, how long minimum payments take, and how much a fixed payment saves."
       />
-      <div style={{ display:'flex', justifyContent:'flex-end', marginBottom:8 }}>
+      <div style={{ display:'flex', justifyContent:'flex-end', gap:8, marginBottom:8 }}>
+        <ModulePDFExport
+          moduleName="CreditCardTrap"
+          accentColor="var(--red)"
+          heroValue={fmtShort(minSim.totalInterest)}
+          heroLabel="Total Interest (Min Payment)"
+          inputs={[
+            { label: 'Credit Card Balance', value: fmtShort(bal) },
+            { label: 'Annual Interest Rate', value: rate + '%' },
+            { label: 'Min Payment Strategy', value: minPct + '%' },
+          ]}
+          results={[
+            { label: 'Months to Clear (Min Pay)', value: minSim.months, badge: 'Avoid!', badgeBg: 'rgba(192,57,43,0.15)', badgeColor: '#c0392b' },
+            { label: 'Interest Wasted', value: fmtShort(minSim.totalInterest - fixedSim.totalInterest), color: '#c0392b' },
+          ]}
+        />
         <ResetButton
           keys={['tlg_cc_bal', 'tlg_cc_rate', 'tlg_cc_min']}
           onReset={() => setResetKey(k => k + 1)}
@@ -95,7 +113,7 @@ export default function CreditCardTrap() {
             const prinPct = firstMinPmt > 0 ? Math.round(firstPrincipal / firstMinPmt * 100) : 0;
             return (
               <div style={{ marginBottom: 16, paddingBottom: 14, borderBottom: '1px solid var(--border-light)' }}>
-                <div style={{ fontSize: '10.5px', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.6px', color: 'var(--text3)', marginBottom: 8 }}>First month breakdown</div>
+                <div style={{ fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.6px', color: 'var(--text3)', marginBottom: 8 }}>First month breakdown</div>
                 <div style={{ display: 'flex', height: 20, borderRadius: 6, overflow: 'hidden', marginBottom: 6 }}>
                   <div style={{ width: prinPct + '%', background: 'var(--navy)', opacity: 0.65 }} />
                   <div style={{ flex: 1, background: 'var(--red)', opacity: 0.55 }} />
@@ -113,7 +131,7 @@ export default function CreditCardTrap() {
           })()}
           <div style={{ textAlign:'center',padding:'20px 16px 18px',borderRadius:'var(--r)',marginBottom:16,border:'1.5px solid var(--red-border)',background:'var(--red-dim)' }}>
             <div style={{ fontSize:'10.5px',fontWeight:600,textTransform:'uppercase',letterSpacing:'0.8px',color:'var(--red)',opacity:0.7,marginBottom:6 }}>Total you'll pay (minimum payments only)</div>
-            <div style={{ fontFamily:"'Space Mono',monospace",fontSize:34,fontWeight:700,color:'var(--red)',lineHeight:1,marginBottom:6 }}>{fmtShort(totalPaidMin)}</div>
+            <div style={{ fontFamily:"var(--font-mono)",fontSize:34,fontWeight:700,color:'var(--red)',lineHeight:1,marginBottom:6 }}>{fmtShort(totalPaidMin)}</div>
             <div style={{ fontSize:12,color:'var(--text2)' }}>Borrowed {fmtShort(bal)} · repaying {((totalPaidMin/bal-1)*100).toFixed(0)}% more</div>
           </div>
 
@@ -140,11 +158,11 @@ export default function CreditCardTrap() {
                 <div style={{ fontSize:13,fontWeight:700,color:'var(--text)',marginBottom:8,lineHeight:1.2 }}>{sc.title}</div>
                 <div style={{ display:'flex',justifyContent:'space-between',padding:'4px 0',borderBottom:'1px solid var(--border-light)' }}>
                   <span style={{ fontSize:'11.5px',color:'var(--text2)' }}>Months</span>
-                  <span style={{ fontFamily:"'Space Mono',monospace",fontSize:12 }}>{sc.months??'—'}</span>
+                  <span style={{ fontFamily:"var(--font-mono)",fontSize:13 }}>{sc.months??'—'}</span>
                 </div>
                 <div style={{ display:'flex',justifyContent:'space-between',padding:'4px 0' }}>
                   <span style={{ fontSize:'11.5px',color:'var(--text2)' }}>Interest</span>
-                  <span style={{ fontFamily:"'Space Mono',monospace",fontSize:12 }}>{fmtShort(sc.interest)}</span>
+                  <span style={{ fontFamily:"var(--font-mono)",fontSize:13 }}>{fmtShort(sc.interest)}</span>
                 </div>
               </div>
             ))}

@@ -43,7 +43,7 @@ export default function SlidingTabBar({ tabs, activeId, onSelect, className = ''
           borderRadius: 9,
           background:   'var(--surface)',
           boxShadow:    '0 1px 4px rgba(0,0,0,0.1)',
-          transition:   'left .22s cubic-bezier(.4,0,.2,1), width .22s cubic-bezier(.4,0,.2,1)',
+          transition:   'left .22s cubic-bezier(.4,0,.2,1), top .22s cubic-bezier(.4,0,.2,1), width .22s cubic-bezier(.4,0,.2,1)',
           pointerEvents: 'none',
           zIndex:       0,
         }} />

@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useState, useCallback, useEffect } from 'react';
 import { DEFAULT_ALLOCS } from '../utils/constants';
-import { lsGet, lsSet } from '../utils/finance';
+import { lsGet, lsSet, getMarginalSlab } from '../utils/finance';
 
 const LS_KEY = 'tlg_state_v3';
 
@@ -15,12 +15,17 @@ export function AppProvider({ children }) {
   const [currentMode,  setCurrentMode]  = useState('mf');
   const [allocs, setAllocs] = useState(() => {
     const saved = lsGet(LS_KEY + '_allocs');
-    return saved || DEFAULT_ALLOCS.map(a => ({ ...a }));
+    if (saved) {
+      const savedPct = Object.fromEntries(saved.map(a => [a.id, a.pct]));
+      // Always rebuild from DEFAULT_ALLOCS so new funds and updated metadata appear;
+      // only preserve the user's saved pct values.
+      return DEFAULT_ALLOCS.map(def => ({ ...def, pct: savedPct[def.id] ?? def.pct }));
+    }
+    return DEFAULT_ALLOCS.map(a => ({ ...a }));
   });
   const [globalSlabRate, setGlobalSlabRate] = useState(0.30);
   const [regime,       setRegime]       = useState(() => lsGet('tlg_regime', 'new'));
   const [annualIncome, setAnnualIncome] = useState(() => lsGet('tlg_annual_income', 0));
-  const [healthProfile, setHealthProfile] = useState('aggressive');
   const [goalType,     setGoalType]     = useState('retirement');
 
   // Apply color mode to root element
@@ -37,6 +42,14 @@ export function AppProvider({ children }) {
     // else: light = no attribute (default :root vars)
     lsSet('tlg_color_mode', colorMode);
   }, [colorMode]);
+
+  // Auto-calculate global slab rate from income and regime
+  useEffect(() => {
+    if (annualIncome > 0) {
+      const rate = getMarginalSlab(annualIncome, regime);
+      setGlobalSlabRate(rate || 0.30);
+    }
+  }, [annualIncome, regime]);
 
   // Convenience: is this a dark-background mode?
   const isDark = ['dark','black','batman-dark'].includes(colorMode);
@@ -69,7 +82,6 @@ export function AppProvider({ children }) {
       globalSlabRate, setGlobalSlabRate,
       regime, setRegime,
       annualIncome, setAnnualIncome,
-      healthProfile, setHealthProfile,
       goalType, setGoalType,
     }}>
       {children}

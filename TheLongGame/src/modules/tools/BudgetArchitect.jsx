@@ -1,11 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import ResetButton from '../../components/ResetButton';
+import ModulePDFExport from '../../components/ModulePDFExport';
 import { Doughnut } from 'react-chartjs-2';
 import { Chart as ChartJS, ArcElement, Tooltip, Legend } from 'chart.js';
 import ConceptCard from '../../components/ConceptCard';
 import AnimatedNumber from '../../components/AnimatedNumber';
 import { fmtShort, sipFV, lsGet, lsSet } from '../../utils/finance';
 import { useApp } from '../../hooks/useAppState';
+import { cssVar } from '../../utils/chartHelpers';
 
 ChartJS.register(ArcElement, Tooltip, Legend);
 
@@ -14,32 +16,32 @@ const SB_PALETTE = ['#1B3A6B','#B8860B','#2A8C7A','#6B48A0','#C0392B','#2E86AB',
 const FRAMEWORKS = {
   '503020': {
     name:'50/30/20', icon:'◈', sub:'Balanced Life',
-    mini:[[50,'#1B3A6B'],[30,'#B8860B'],[20,'#2A8C7A']],
+    mini:[[50,'var(--navy)'],[30,'var(--gold)'],[20,'var(--green)']],
     strip:'<strong>50/30/20 — The Balanced Life.</strong> Popularised by Senator Elizabeth Warren. Half covers necessities, 30% funds your lifestyle, and 20% builds your future. The universal starting point.',
     buckets:[
-      { id:'needs', emoji:'◈', name:'Needs',               pct:50, color:'#1B3A6B', bg:'rgba(27,58,107,0.08)',  pills:['Rent / Home Loan EMI','Groceries','Transport','Utilities','Insurance'],   insight:"Your Needs envelope covers non-negotiables. If this exceeds 50%, rent is usually the culprit — that's the first lever to examine." },
-      { id:'wants', emoji:'◆', name:'Wants',               pct:30, color:'#B8860B', bg:'rgba(184,134,11,0.08)', pills:['Dining Out','Entertainment','Shopping','Travel','Hobbies'],              insight:'Wants are discretionary — things that make life enjoyable, not just liveable. The 30% ceiling is guilt-free permission to spend within it.' },
-      { id:'save',  emoji:'▲', name:'Savings',             pct:20, color:'#2A8C7A', bg:'rgba(42,140,122,0.08)', pills:['SIP / Investments','Emergency Fund Top-up'],                           insight:'Set aside 20% before spending. Automate it on salary day so the decision is never in doubt.' },
+      { id:'needs', emoji:'◈', name:'Needs',               pct:50, color:'var(--navy)',  bg:'var(--navy-dim)',  pills:['Rent / Home Loan EMI','Groceries','Transport','Utilities','Insurance'],   insight:"Your Needs envelope covers non-negotiables. If this exceeds 50%, rent is usually the culprit — that's the first lever to examine." },
+      { id:'wants', emoji:'◆', name:'Wants',               pct:30, color:'var(--gold)',  bg:'var(--gold-dim)',  pills:['Dining Out','Entertainment','Shopping','Travel','Hobbies'],              insight:'Wants are discretionary — things that make life enjoyable, not just liveable. The 30% ceiling is guilt-free permission to spend within it.' },
+      { id:'save',  emoji:'▲', name:'Savings',             pct:20, color:'var(--green)', bg:'var(--green-dim)', pills:['SIP / Investments','Emergency Fund Top-up'],                           insight:'Set aside 20% before spending. Automate it on salary day so the decision is never in doubt.' },
     ],
   },
   '702010': {
     name:'70/20/10', icon:'◉', sub:'Wealth Builder',
-    mini:[[70,'#1B3A6B'],[20,'#B8860B'],[10,'#2A8C7A']],
+    mini:[[70,'var(--navy)'],[20,'var(--gold)'],[10,'var(--green)']],
     strip:'<strong>70/20/10 — The Wealth Builder.</strong> Keep your entire lifestyle within 70%, build a savings fortress at 20%, and deploy 10% as your growth engine. Intense but transformative.',
     buckets:[
-      { id:'exp',  emoji:'◈', name:'All Expenses',  pct:70, color:'#1B3A6B', bg:'rgba(27,58,107,0.08)',  pills:['All Needs','All Wants','Bills','Insurance','Loan EMIs'], insight:"The 70% bucket merges Needs and Wants into one tight envelope. This forces honest prioritisation: what genuinely stays, what quietly disappears." },
-      { id:'save', emoji:'◉', name:'Savings',       pct:20, color:'#B8860B', bg:'rgba(184,134,11,0.08)', pills:['SIP','Emergency Fund'],                                  insight:'A 20% savings rate is the bedrock. Automate this on salary-credit day before you see the money.' },
-      { id:'inv',  emoji:'▲', name:'Wealth Engine', pct:10, color:'#2A8C7A', bg:'rgba(42,140,122,0.08)', pills:['Direct Equities','ELSS','REITs / InvITs','Smallcase'],   insight:'This 10% is your growth accelerator — higher-risk, higher-reward assets outside mainstream savings.' },
+      { id:'exp',  emoji:'◈', name:'All Expenses',  pct:70, color:'var(--navy)',  bg:'var(--navy-dim)',  pills:['All Needs','All Wants','Bills','Insurance','Loan EMIs'], insight:"The 70% bucket merges Needs and Wants into one tight envelope. This forces honest prioritisation: what genuinely stays, what quietly disappears." },
+      { id:'save', emoji:'◉', name:'Savings',       pct:20, color:'var(--gold)',  bg:'var(--gold-dim)',  pills:['SIP','Emergency Fund'],                                  insight:'A 20% savings rate is the bedrock. Automate this on salary-credit day before you see the money.' },
+      { id:'inv',  emoji:'▲', name:'Wealth Engine', pct:10, color:'var(--green)', bg:'var(--green-dim)', pills:['Direct Equities','ELSS','REITs / InvITs','Smallcase'],   insight:'This 10% is your growth accelerator — higher-risk, higher-reward assets outside mainstream savings.' },
     ],
   },
   '302050': {
     name:'30/20/50', icon:'∞', sub:'FIRE Mode',
-    mini:[[30,'#1B3A6B'],[20,'#B8860B'],[50,'#2A8C7A']],
+    mini:[[30,'var(--navy)'],[20,'var(--gold)'],[50,'var(--green)']],
     strip:'<strong>30/20/50 — FIRE Mode.</strong> Compress expenses to the bone, keep 20% for lifestyle maintenance, and funnel a full 50% into your investment engine. For those who want to buy back time.',
     buckets:[
-      { id:'needs', emoji:'◈', name:'Lean Expenses', pct:30, color:'#1B3A6B', bg:'rgba(27,58,107,0.08)',  pills:['Rent','Food','Utilities','Transport','Insurance'], insight:'30% is tight. That means optimised rent (shared, remote, smaller), home cooking, and no lifestyle debt.' },
-      { id:'wants', emoji:'◆', name:'Maintenance',   pct:20, color:'#B8860B', bg:'rgba(184,134,11,0.08)', pills:['Selective Dining','Travel','Subscriptions'],      insight:'20% for selective enjoyment. FIRE is not deprivation — it is intentional spending aligned with your values.' },
-      { id:'save',  emoji:'▲', name:'FIRE Engine',   pct:50, color:'#2A8C7A', bg:'rgba(42,140,122,0.08)', pills:['Equity SIP','Index Funds','NPS'],                  insight:"Fifty percent savings rate compresses your working years dramatically. At 50%, you work for freedom, not survival." },
+      { id:'needs', emoji:'◈', name:'Lean Expenses', pct:30, color:'var(--navy)',  bg:'var(--navy-dim)',  pills:['Rent','Food','Utilities','Transport','Insurance'], insight:'30% is tight. That means optimised rent (shared, remote, smaller), home cooking, and no lifestyle debt.' },
+      { id:'wants', emoji:'◆', name:'Maintenance',   pct:20, color:'var(--gold)',  bg:'var(--gold-dim)',  pills:['Selective Dining','Travel','Subscriptions'],      insight:'20% for selective enjoyment. FIRE is not deprivation — it is intentional spending aligned with your values.' },
+      { id:'save',  emoji:'▲', name:'FIRE Engine',   pct:50, color:'var(--green)', bg:'var(--green-dim)', pills:['Equity SIP','Index Funds','NPS'],                  insight:"Fifty percent savings rate compresses your working years dramatically. At 50%, you work for freedom, not survival." },
     ],
   },
 };
@@ -63,6 +65,7 @@ export default function BudgetArchitect() {
   const [sbCats,  setSbCats]  = useState(lsGet('tlg_budget_sb', DEFAULT_SB));
 
   useEffect(() => { setRawIncome(String(income)); }, [income]);
+  useEffect(() => { setIncome(lsGet('tlg_budget_income', 100000)); setFwKey(lsGet('tlg_budget_fw', '503020')); setSbCats(lsGet('tlg_budget_sb', DEFAULT_SB)); }, [resetKey]);
 
   const isSandbox = fwKey === 'sandbox';
   const fw        = !isSandbox ? FRAMEWORKS[fwKey] : null;
@@ -90,13 +93,14 @@ export default function BudgetArchitect() {
     ? sbCats.filter(c => c.pct > 0)
     : fw.buckets;
 
+  const resolveColor = (c) => { const m = c.match(/^var\((--[^)]+)\)$/); return m ? cssVar(m[1]) : c; };
   const donutData = {
     labels: displayCats.map(c => c.name),
     datasets: [{
       data: displayCats.map(c => c.pct),
-      backgroundColor: displayCats.map(c => c.color),
+      backgroundColor: displayCats.map(c => resolveColor(c.color)),
       borderWidth: 4,
-      borderColor: theme === 'dark' ? '#1A1D27' : '#fff',
+      borderColor: cssVar('--surface'),
       hoverBorderWidth: 5,
     }],
   };
@@ -132,7 +136,20 @@ export default function BudgetArchitect() {
         ]}
         footer="Enter your monthly take-home, pick a framework, and see where you stand. The sandbox lets you redesign your budget from scratch."
       />
-      <div style={{ display:'flex', justifyContent:'flex-end', marginBottom:8 }}>
+      <div style={{ display:'flex', justifyContent:'flex-end', gap:8, marginBottom:8 }}>
+        <ModulePDFExport
+          moduleName="BudgetArchitect"
+          accentColor="var(--navy)"
+          heroValue={fmtShort(income)}
+          heroLabel="Monthly Income"
+          inputs={[
+            { label: 'Framework', value: fw ? fw.name : 'Sandbox' },
+            isSandbox ? { label: 'Categories', value: sbCats.length } : { label: 'Needs %', value: fw?.buckets[0]?.pct + '%' },
+          ]}
+          results={[
+            fw ? { label: fw.buckets[0].name || 'Allocation 1', value: fmtShort(income * fw.buckets[0].pct / 100), color: '#1a1714' } : { label: 'Custom Budget', value: 'Configured', color: '#1a1714' },
+          ]}
+        />
         <ResetButton
           keys={['tlg_budget_income', 'tlg_budget_fw', 'tlg_budget_sb']}
           onReset={() => setResetKey(k => k + 1)}
@@ -146,7 +163,7 @@ export default function BudgetArchitect() {
       {/* Income */}
       <div style={{ marginBottom:18 }}>
         <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', marginBottom:6 }}>
-          <div style={{ fontSize:'10.5px',color:'var(--text3)',fontWeight:500,textTransform:'uppercase',letterSpacing:'0.6px' }}>
+          <div style={{ fontSize:11,color:'var(--text3)',fontWeight:500,textTransform:'uppercase',letterSpacing:'0.6px' }}>
             {period === 'monthly' ? 'Monthly' : 'Annual'} Take-Home Income
           </div>
           <div style={{ display:'flex', gap:4 }}>
@@ -159,7 +176,7 @@ export default function BudgetArchitect() {
                 setRawIncome(String(converted));
                 saveIncome(converted);
               }}
-                style={{ fontFamily:"'DM Sans',sans-serif", fontSize:11, fontWeight:500, padding:'3px 10px', borderRadius:20,
+                style={{ fontFamily:"var(--font-body)", fontSize:11, fontWeight:500, padding:'3px 10px', borderRadius:20,
                   border:`1px solid ${period===p?'var(--navy-border)':'var(--border)'}`,
                   background:period===p?'var(--navy-light)':'var(--surface2)',
                   color:period===p?'var(--navy)':'var(--text2)', cursor:'pointer', textTransform:'capitalize' }}>
@@ -169,7 +186,7 @@ export default function BudgetArchitect() {
           </div>
         </div>
         <div style={{ position:'relative',marginBottom:8 }}>
-          <span style={{ position:'absolute',left:14,top:'50%',transform:'translateY(-50%)',fontFamily:"'Space Mono',monospace",fontSize:18,color:'var(--text3)',pointerEvents:'none',zIndex:1 }}>₹</span>
+          <span style={{ position:'absolute',left:14,top:'50%',transform:'translateY(-50%)',fontFamily:"var(--font-mono)",fontSize:18,color:'var(--text3)',pointerEvents:'none',zIndex:1 }}>₹</span>
           <input type="number" value={rawIncome}
             onChange={e => setRawIncome(e.target.value)}
             onBlur={() => {
@@ -180,9 +197,9 @@ export default function BudgetArchitect() {
             }}
             onKeyDown={e => { if (e.key === 'Enter') e.target.blur(); }}
             inputMode="decimal"
-            style={{ width:'100%',fontFamily:"'Space Mono',monospace",fontSize:28,fontWeight:700,color:'var(--text)',background:'var(--surface2)',border:'1.5px solid var(--border)',borderRadius:'var(--r)',padding:'10px 14px 10px 44px',outline:'none',MozAppearance:'textfield' }} />
+            style={{ width:'100%',fontFamily:"var(--font-mono)",fontSize:28,fontWeight:700,color:'var(--text)',background:'var(--surface2)',border:'1.5px solid var(--border)',borderRadius:'var(--r)',padding:'10px 14px 10px 44px',outline:'none',MozAppearance:'textfield' }} />
         </div>
-        <div style={{ fontSize:'10.5px', color:'var(--text3)', marginBottom:10 }}>
+        <div style={{ fontSize:11, color:'var(--text3)', marginBottom:10 }}>
           {period === 'monthly' ? 'Monthly take-home after tax. The exact figure that lands in your account.' : 'Annual take-home after tax, PF, and NPS deductions.'}
         </div>
         <div style={{ display:'flex', gap:10, flexWrap:'wrap', marginBottom:12 }}>
@@ -190,7 +207,7 @@ export default function BudgetArchitect() {
             const qv = period === 'annual' ? v * 12 : v;
             return (
               <button key={v} onClick={() => { saveIncome(qv); setRawIncome(String(qv)); }}
-                style={{ fontFamily:"'Space Mono',monospace",fontSize:'10.5px',padding:'4px 10px',borderRadius:20,border:`1px solid ${income===qv?'var(--navy-border)':'var(--border)'}`,background:income===qv?'var(--navy-light)':'var(--surface2)',color:income===qv?'var(--navy)':'var(--text2)',cursor:'pointer',transition:'all .15s' }}>
+                style={{ fontFamily:"var(--font-mono)",fontSize:'10.5px',padding:'4px 10px',borderRadius:20,border:`1px solid ${income===qv?'var(--navy-border)':'var(--border)'}`,background:income===qv?'var(--navy-light)':'var(--surface2)',color:income===qv?'var(--navy)':'var(--text2)',cursor:'pointer',transition:'all .15s' }}>
                 {fmtShort(v)}
               </button>
             );
@@ -222,9 +239,9 @@ export default function BudgetArchitect() {
           const isSb = k === 'sandbox';
           return (
             <button key={k} onClick={()=>saveFw(k)}
-              style={{ fontFamily:"'DM Sans',sans-serif",padding:'12px 10px',borderRadius:'var(--r)',border:`1.5px solid ${isActive?'var(--navy-border)':'var(--border)'}`,background:isActive?'var(--navy-light)':'var(--surface)',cursor:'pointer',transition:'all .2s',textAlign:'center',display:'flex',flexDirection:'column',alignItems:'center',gap:4 }}>
+              style={{ fontFamily:"var(--font-body)",padding:'12px 10px',borderRadius:'var(--r)',border:`1.5px solid ${isActive?'var(--navy-border)':'var(--border)'}`,background:isActive?'var(--navy-light)':'var(--surface)',cursor:'pointer',transition:'all .2s',textAlign:'center',display:'flex',flexDirection:'column',alignItems:'center',gap:4 }}>
               <span style={{ fontSize:20,lineHeight:1 }}>{isSb?'◎':info.icon}</span>
-              <span style={{ fontFamily:"'Space Mono',monospace",fontSize:12,fontWeight:700,color:isActive?'var(--navy)':'var(--text)',letterSpacing:'-0.3px',lineHeight:1.2 }}>{isSb?'Sandbox':info.name}</span>
+              <span style={{ fontFamily:"var(--font-mono)",fontSize:13,fontWeight:700,color:isActive?'var(--navy)':'var(--text)',letterSpacing:'-0.3px',lineHeight:1.2 }}>{isSb?'Sandbox':info.name}</span>
               <span style={{ fontSize:9.5,textTransform:'uppercase',letterSpacing:'0.7px',color:isActive?'var(--navy)':'var(--text3)',opacity:isActive?0.65:1 }}>{isSb?'Custom Split':info.sub}</span>
               {/* Mini bar */}
               {!isSb && info.mini && (
@@ -281,8 +298,8 @@ export default function BudgetArchitect() {
                 <div style={{ display:'flex',alignItems:'center',gap:10,marginBottom:4 }}>
                   <div style={{ width:9,height:9,borderRadius:2,background:b.color,flexShrink:0 }} />
                   <span style={{ fontSize:12.5,color:'var(--text)',flex:1 }}>{b.name}</span>
-                  <span style={{ fontFamily:"'Space Mono',monospace",fontSize:11,color:'var(--text3)',minWidth:28 }}>{b.pct}%</span>
-                  <span style={{ fontFamily:"'Space Mono',monospace",fontSize:12,color:'var(--text)',minWidth:76,textAlign:'right' }}>{fmtShort(amt)}</span>
+                  <span style={{ fontFamily:"var(--font-mono)",fontSize:11,color:'var(--text3)',minWidth:28 }}>{b.pct}%</span>
+                  <span style={{ fontFamily:"var(--font-mono)",fontSize:13,color:'var(--text)',minWidth:76,textAlign:'right' }}>{fmtShort(amt)}</span>
                 </div>
                 <div style={{ background:'var(--surface2)',borderRadius:3,height:6,overflow:'hidden' }}>
                   <div style={{ height:6,borderRadius:3,background:b.color,width:Math.min(100,b.pct)+'%',opacity:0.75,transition:'width .4s' }} />
@@ -292,7 +309,7 @@ export default function BudgetArchitect() {
           })}
           <div style={{ display:'flex',justifyContent:'space-between',marginTop:14,paddingTop:12,borderTop:'1px solid var(--border)',fontSize:12,color:'var(--text2)' }}>
             <span>Daily budget</span>
-            <span style={{ fontFamily:"'Space Mono',monospace",fontSize:12,color:'var(--text)' }}>{fmtShort(daily)}/day</span>
+            <span style={{ fontFamily:"var(--font-mono)",fontSize:13,color:'var(--text)' }}>{fmtShort(daily)}/day</span>
           </div>
         </div>
       </div>
@@ -302,7 +319,7 @@ export default function BudgetArchitect() {
         <div className="card" style={{ marginBottom:18 }}>
           <div className="card-title">
             <span>◎ Design Your Own Split</span>
-            <span style={{ fontSize:11,fontFamily:"'Space Mono',monospace",fontWeight:400,color:sbOk?'var(--green)':'var(--red)' }}>Must total 100%</span>
+            <span style={{ fontSize:11,fontFamily:"var(--font-mono)",fontWeight:400,color:sbOk?'var(--green)':'var(--red)' }}>Must total 100%</span>
           </div>
 
           {sbCats.map((cat,i)=>(
@@ -310,10 +327,10 @@ export default function BudgetArchitect() {
               <div style={{ display:'flex',alignItems:'center',gap:8,marginBottom:5 }}>
                 <div style={{ width:10,height:10,borderRadius:3,background:cat.color,flexShrink:0 }} />
                 <input type="text" value={cat.name} onChange={e=>sbRename(i,e.target.value)} placeholder="Category name"
-                  style={{ fontFamily:"'DM Sans',sans-serif",fontSize:12.5,color:'var(--text)',background:'transparent',border:'none',borderBottom:'1.5px solid var(--border)',outline:'none',flex:1,paddingBottom:2,transition:'border-color .15s',minWidth:0 }} />
-                <input type="number" value={cat.pct} min={0} max={100} step={1} onChange={e=>sbSetPct(i,e.target.value)} inputMode="decimal"
-                  style={{ fontFamily:"'Space Mono',monospace",fontSize:12,fontWeight:500,color:'var(--text)',background:'var(--surface2)',border:'1px solid var(--border)',borderRadius:5,padding:'3px 8px',width:54,textAlign:'right',outline:'none',MozAppearance:'textfield',flexShrink:0 }} />
-                <span style={{ fontFamily:"'Space Mono',monospace",fontSize:11,color:'var(--text3)',minWidth:72,textAlign:'right' }}>{fmtShort(Math.round(monthlyIncome*cat.pct/100))}</span>
+                  style={{ fontFamily:"var(--font-body)",fontSize:12.5,color:'var(--text)',background:'transparent',border:'none',borderBottom:'1.5px solid var(--border)',outline:'none',flex:1,paddingBottom:2,transition:'border-color .15s',minWidth:0 }} />
+                <input type="number" defaultValue={cat.pct} min={0} max={100} step={1} onBlur={e=>sbSetPct(i,e.target.value)} inputMode="decimal"
+                  style={{ fontFamily:"var(--font-mono)",fontSize:13,fontWeight:500,color:'var(--text)',background:'var(--surface2)',border:'1px solid var(--border)',borderRadius:5,padding:'3px 8px',width:54,textAlign:'right',outline:'none',MozAppearance:'textfield',flexShrink:0 }} />
+                <span style={{ fontFamily:"var(--font-mono)",fontSize:11,color:'var(--text3)',minWidth:72,textAlign:'right' }}>{fmtShort(Math.round(monthlyIncome*cat.pct/100))}</span>
                 {sbCats.length > 2 && (
                   <button onClick={()=>sbDel(i)} style={{ fontSize:13,border:'none',background:'none',color:'var(--text3)',cursor:'pointer',padding:'2px 4px',flexShrink:0,transition:'color .15s' }}>✕</button>
                 )}
@@ -325,13 +342,13 @@ export default function BudgetArchitect() {
           ))}
 
           <button onClick={sbAdd}
-            style={{ display:'flex',alignItems:'center',justifyContent:'center',gap:6,width:'100%',fontFamily:"'DM Sans',sans-serif",fontSize:12,fontWeight:500,padding:'8px 14px',borderRadius:'var(--rs)',border:'1.5px dashed var(--border)',background:'transparent',color:'var(--text3)',cursor:'pointer',transition:'all .15s',minHeight:36,marginTop:4 }}>
+            style={{ display:'flex',alignItems:'center',justifyContent:'center',gap:6,width:'100%',fontFamily:"var(--font-body)",fontSize:13,fontWeight:500,padding:'8px 14px',borderRadius:'var(--rs)',border:'1.5px dashed var(--border)',background:'transparent',color:'var(--text3)',cursor:'pointer',transition:'all .15s',minHeight:36,marginTop:4 }}>
             ＋ Add Category
           </button>
 
           <div style={{ display:'flex',justifyContent:'space-between',alignItems:'center',marginTop:14,paddingTop:12,borderTop:'2px solid var(--border)' }}>
             <span style={{ fontSize:13,color:'var(--text2)',fontWeight:500 }}>Total Allocated</span>
-            <span style={{ fontFamily:"'Space Mono',monospace",fontSize:16,fontWeight:500,color:sbOk?'var(--green)':'var(--red)' }}>
+            <span style={{ fontFamily:"var(--font-mono)",fontSize:16,fontWeight:500,color:sbOk?'var(--green)':'var(--red)' }}>
               {Math.round(sbTotal * 10) / 10}%
             </span>
           </div>
@@ -353,17 +370,17 @@ export default function BudgetArchitect() {
               <div key={i} style={{ background:b.bg, border:`1px solid ${b.color}30`, borderRadius:'var(--r)', padding:'18px 20px', marginBottom:14, borderLeft:`4px solid ${b.color}` }}>
                 <div style={{ display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:12,flexWrap:'wrap',gap:8 }}>
                   <div style={{ display:'flex',alignItems:'center',gap:10 }}>
-                    <span style={{ fontFamily:"'Space Mono',monospace",fontSize:16,color:b.color }}>{b.emoji}</span>
-                    <span style={{ fontFamily:"'DM Sans',sans-serif",fontSize:14,fontWeight:600,color:'var(--text)' }}>{b.name}</span>
+                    <span style={{ fontFamily:"var(--font-mono)",fontSize:16,color:b.color }}>{b.emoji}</span>
+                    <span style={{ fontFamily:"var(--font-body)",fontSize:14,fontWeight:600,color:'var(--text)' }}>{b.name}</span>
                   </div>
                   <div style={{ textAlign:'right' }}>
-                    <div style={{ fontFamily:"'Space Mono',monospace",fontSize:20,fontWeight:700,color:b.color,lineHeight:1 }}>{b.pct}%</div>
-                    <div style={{ fontFamily:"'Space Mono',monospace",fontSize:12,color:'var(--text2)',marginTop:2 }}>{fmtShort(amt)}/mo</div>
+                    <div style={{ fontFamily:"var(--font-mono)",fontSize:20,fontWeight:700,color:b.color,lineHeight:1 }}>{b.pct}%</div>
+                    <div style={{ fontFamily:"var(--font-mono)",fontSize:13,color:'var(--text2)',marginTop:2 }}>{fmtShort(amt)}/mo</div>
                   </div>
                 </div>
                 <div style={{ display:'flex',flexWrap:'wrap',gap:6,marginBottom:12 }}>
                   {b.pills.map((p,j)=>(
-                    <span key={j} style={{ fontFamily:"'DM Sans',sans-serif",fontSize:11,fontWeight:500,padding:'4px 10px',borderRadius:20,background:b.color+'22',color:b.color,border:`1px solid ${b.color}44` }}>{p}</span>
+                    <span key={j} style={{ fontFamily:"var(--font-body)",fontSize:11,fontWeight:500,padding:'4px 10px',borderRadius:20,background:b.color+'22',color:b.color,border:`1px solid ${b.color}44` }}>{p}</span>
                   ))}
                 </div>
                 <div style={{ fontSize:12.5,color:'var(--text2)',lineHeight:1.65 }}>{b.insight}</div>

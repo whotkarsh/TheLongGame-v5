@@ -64,7 +64,7 @@ export default function SliderControl({
         value={sliderValue}
         onChange={handleSlider}
       />
-      {hint && <div style={{ fontSize:'10.5px', color:'var(--text3)', marginTop:3 }}>{hint}</div>}
+      {hint && <div style={{ fontSize:11, color:'var(--text3)', marginTop:3 }}>{hint}</div>}
     </div>
   );
 }

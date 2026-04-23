@@ -25,7 +25,7 @@ export default function ResetButton({ keys = [], onReset, label = 'Reset' }) {
         display:      'flex',
         alignItems:   'center',
         gap:          5,
-        fontFamily:   "'DM Sans',sans-serif",
+        fontFamily:   "var(--font-body)",
         fontSize:     11,
         fontWeight:   500,
         padding:      '4px 10px',

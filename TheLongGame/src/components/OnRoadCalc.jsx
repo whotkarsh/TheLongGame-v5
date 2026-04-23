@@ -70,7 +70,7 @@ export default function OnRoadCalc({ onResult }) {
             <div>
               <div style={{ fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.6px', color: 'var(--text3)', marginBottom: 5 }}>Registration State</div>
               <select value={state} onChange={e => setState(e.target.value)}
-                style={{ width: '100%', fontFamily: "'DM Sans',sans-serif", fontSize: 13, color: 'var(--text)', background: 'var(--surface2)', border: '1px solid var(--border)', borderRadius: 8, padding: '7px 10px', outline: 'none', cursor: 'pointer' }}>
+                style={{ width: '100%', fontFamily: "var(--font-body)", fontSize: 13, color: 'var(--text)', background: 'var(--surface2)', border: '1px solid var(--border)', borderRadius: 8, padding: '7px 10px', outline: 'none', cursor: 'pointer' }}>
                 {Object.keys(STATE_RATES).map(s => <option key={s}>{s}</option>)}
               </select>
             </div>
@@ -91,16 +91,16 @@ export default function OnRoadCalc({ onResult }) {
           <div style={{ marginBottom: 12 }}>
             <div style={{ fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.6px', color: 'var(--text3)', marginBottom: 5 }}>Ex-Showroom Price</div>
             <div style={{ position: 'relative', marginBottom: 6 }}>
-              <span style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', fontFamily: "'Space Mono',monospace", fontSize: 13, color: 'var(--text3)', pointerEvents: 'none' }}>₹</span>
-              <input type="number" value={exShow}
-                onChange={e => setExShow(Math.max(0, +e.target.value))}
+              <span style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', fontFamily: "var(--font-mono)", fontSize: 13, color: 'var(--text3)', pointerEvents: 'none' }}>₹</span>
+              <input type="number" defaultValue={exShow}
+                onBlur={e => { const v = +e.target.value; if (!isNaN(v) && v >= 0) setExShow(v); }}
                 inputMode="decimal"
-                style={{ width: '100%', fontFamily: "'Space Mono',monospace", fontSize: 16, fontWeight: 700, color: 'var(--text)', background: 'var(--surface2)', border: '1.5px solid var(--border)', borderRadius: 8, padding: '8px 14px 8px 30px', outline: 'none', MozAppearance: 'textfield' }} />
+                style={{ width: '100%', fontFamily: "var(--font-mono)", fontSize: 16, fontWeight: 700, color: 'var(--text)', background: 'var(--surface2)', border: '1.5px solid var(--border)', borderRadius: 8, padding: '8px 14px 8px 30px', outline: 'none', MozAppearance: 'textfield' }} />
             </div>
             <div style={{ display: 'flex', gap: 5, flexWrap: 'wrap' }}>
               {QF.map(q => (
                 <button key={q.val} onClick={() => setExShow(q.val)}
-                  style={{ fontFamily: "'Space Mono',monospace", fontSize: '10.5px', padding: '3px 9px', borderRadius: 20, border: '1px solid var(--border)', background: 'var(--surface2)', color: 'var(--text2)', cursor: 'pointer' }}>
+                  style={{ fontFamily: "var(--font-mono)", fontSize: '10.5px', padding: '3px 9px', borderRadius: 20, border: '1px solid var(--border)', background: 'var(--surface2)', color: 'var(--text2)', cursor: 'pointer' }}>
                   {q.label}
                 </button>
               ))}
@@ -119,16 +119,16 @@ export default function OnRoadCalc({ onResult }) {
               ].map((item, i) => (
                 <div key={i} style={{ display: 'flex', justifyContent: 'space-between', padding: '5px 0', borderBottom: '1px solid var(--border-light)', fontSize: 12.5 }}>
                   <span style={{ color: item.color }}>{item.label}</span>
-                  <span style={{ fontFamily: "'Space Mono',monospace", fontSize: 12, color: item.color }}>{fmtFull(item.val)}</span>
+                  <span style={{ fontFamily: "var(--font-mono)", fontSize: 13, color: item.color }}>{fmtFull(item.val)}</span>
                 </div>
               ))}
               <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 8, paddingTop: 8, borderTop: '2px solid var(--text)' }}>
                 <span style={{ fontWeight: 600, fontSize: 13 }}>On-Road Total</span>
-                <span style={{ fontFamily: "'Space Mono',monospace", fontSize: 16, fontWeight: 700, color: 'var(--navy)' }}>{fmtFull(onRoad)}</span>
+                <span style={{ fontFamily: "var(--font-mono)", fontSize: 16, fontWeight: 700, color: 'var(--navy)' }}>{fmtFull(onRoad)}</span>
               </div>
               {onResult && (
                 <button onClick={() => onResult(onRoad)}
-                  style={{ width: '100%', marginTop: 10, fontFamily: "'DM Sans',sans-serif", fontSize: 12, fontWeight: 600, padding: '8px', borderRadius: 7, border: 'none', background: 'var(--navy)', color: '#fff', cursor: 'pointer' }}>
+                  style={{ width: '100%', marginTop: 10, fontFamily: "var(--font-body)", fontSize: 13, fontWeight: 600, padding: '8px', borderRadius: 7, border: 'none', background: 'var(--navy)', color: 'var(--surface)', cursor: 'pointer' }}>
                   Use {fmtFull(onRoad)} as Car Price ↑
                 </button>
               )}

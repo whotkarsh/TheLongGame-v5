@@ -1,5 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import ResetButton from '../../components/ResetButton';
+import ModulePDFExport from '../../components/ModulePDFExport';
 import { useIsMobile } from '../../hooks/useIsMobile';
 import { Line } from 'react-chartjs-2';
 import {
@@ -11,7 +12,7 @@ import ConceptCard from '../../components/ConceptCard';
 import AnimatedNumber from '../../components/AnimatedNumber';
 import { fmtShort, calcEMI, lsGet, lsSet } from '../../utils/finance';
 import { useApp } from '../../hooks/useAppState';
-import { chartOpts } from '../../utils/chartHelpers';
+import { chartOpts, cssVar } from '../../utils/chartHelpers';
 
 ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, Filler, Tooltip);
 
@@ -97,13 +98,12 @@ export default function LoanPrepay() {
 
   const annualInt     = bal * rate / 100;
   // Section 24b deduction only available under old regime
-  const sec24Saving   = regime === 'old' ? Math.min(200000, annualInt) * (slab / 100) : 0;
   const effectiveRate = regime === 'old' && slab > 0
-    ? rate * (1 - Math.min(1, sec24Saving / Math.max(1, annualInt * tenureYears)))
+    ? rate * (1 - Math.min(1, 200000 / Math.max(1, annualInt)) * slab / 100)
     : rate;
 
   const beRate = lump > 0 && intSaved > 0
-    ? (Math.pow(intSaved / lump, 1 / tenureYears) - 1) * 100
+    ? (Math.pow(1 + intSaved / lump, 1 / tenureYears) - 1) * 100
     : null;
 
   // Balance chart — all 3 paths
@@ -120,9 +120,9 @@ export default function LoanPrepay() {
   const balanceChart = {
     labels: cLabels,
     datasets: [
-      { label: 'No prepay',     data: baseD,   borderColor: 'rgba(158,152,144,0.7)', backgroundColor: 'rgba(158,152,144,0.05)', borderWidth: 1.5, fill: true,  tension: 0.3, pointRadius: 0 },
-      ...(tenureRes ? [{ label: 'Reduce tenure', data: tenureD, borderColor: 'var(--navy)', backgroundColor: 'rgba(27,58,107,0.06)', borderWidth: 2, fill: true,  tension: 0.3, pointRadius: 0 }] : []),
-      ...(emiRes    ? [{ label: 'Reduce EMI',    data: emiD,    borderColor: 'var(--gold)', backgroundColor: 'rgba(184,134,11,0.05)', borderWidth: 2, fill: false, tension: 0.3, pointRadius: 0 }] : []),
+      { label: 'No prepay',     data: baseD,   borderColor: cssVar('--border'), backgroundColor: 'transparent',        borderWidth: 1.5, fill: true,  tension: 0.3, pointRadius: 0 },
+      ...(tenureRes ? [{ label: 'Reduce tenure', data: tenureD, borderColor: cssVar('--navy'), backgroundColor: cssVar('--navy-dim'), borderWidth: 2, fill: true,  tension: 0.3, pointRadius: 0 }] : []),
+      ...(emiRes    ? [{ label: 'Reduce EMI',    data: emiD,    borderColor: cssVar('--gold'), backgroundColor: 'transparent',        borderWidth: 2, fill: false, tension: 0.3, pointRadius: 0 }] : []),
     ],
   };
 
@@ -143,7 +143,22 @@ export default function LoanPrepay() {
         ]}
         footer="Enter your outstanding balance, rate, and lump sum. The tool calculates the break-even investment return and tells you which option wins — with the actual rupee difference."
       />
-      <div style={{ display:'flex', justifyContent:'flex-end', marginBottom:8 }}>
+      <div style={{ display:'flex', justifyContent:'flex-end', gap:8, marginBottom:8 }}>
+        <ModulePDFExport
+          moduleName="LoanPrepay"
+          accentColor="var(--navy)"
+          heroValue={fmtShort(emi)}
+          heroLabel="Current Monthly EMI"
+          inputs={[
+            { label: 'Loan Balance', value: fmtShort(bal) },
+            { label: 'Interest Rate', value: rate.toFixed(2) + '%' },
+            { label: 'Remaining Tenure', value: fmtDuration(tenureMonths) },
+          ]}
+          results={[
+            { label: 'Total Interest (Base)', value: fmtShort(base.totalInterest), color: '#c0392b' },
+            { label: 'Months Saved (Prepay)', value: moSaved + ' mos', color: '#2a8c7a' },
+          ]}
+        />
         <ResetButton
           keys={['tlg_lp_bal', 'tlg_lp_tenure', 'tlg_lp_rate', 'tlg_lp_lump', 'tlg_lp_inv', 'tlg_lp_slab']}
           onReset={() => setResetKey(k => k + 1)}
@@ -186,19 +201,19 @@ export default function LoanPrepay() {
             <div className="h-card">
               <div className="hl">Total Interest (base)</div>
               <div className="hv" style={{ color: 'var(--red)' }}><AnimatedNumber value={base.totalInterest} formatter={v=>fmtShort(v)} /></div>
-              <div style={{ fontSize: '10.5px', color: 'var(--text3)', marginTop: 3 }}>if no prepayment</div>
+              <div style={{ fontSize: 11, color: 'var(--text3)', marginTop: 3 }}>if no prepayment</div>
             </div>
             <div className="h-card">
               <div className="hl">Effective Rate</div>
               <div className="hv" style={{ color: regime==='old' && slab > 0 ? 'var(--gold)' : 'var(--text)' }}>{effectiveRate.toFixed(2)}%</div>
-              <div style={{ fontSize: '10.5px', color: 'var(--text3)', marginTop: 3 }}>{regime==='old' ? 'post-tax (Sec 24b)' : 'nominal (new regime)'}</div>
+              <div style={{ fontSize: 11, color: 'var(--text3)', marginTop: 3 }}>{regime==='old' ? 'post-tax (Sec 24b)' : 'nominal (new regime)'}</div>
             </div>
             <div className="h-card">
               <div className="hl">Break-Even Return</div>
               <div className="hv" style={{ color: beRate !== null ? (inv >= beRate ? 'var(--green)' : 'var(--navy)') : 'var(--text3)' }}>
                 {beRate !== null ? beRate.toFixed(1) + '%' : '—'}
               </div>
-              <div style={{ fontSize: '10.5px', color: 'var(--text3)', marginTop: 3 }}>invest vs prepay</div>
+              <div style={{ fontSize: 11, color: 'var(--text3)', marginTop: 3 }}>invest vs prepay</div>
             </div>
           </div>
 
@@ -210,7 +225,7 @@ export default function LoanPrepay() {
               borderColor: investWins ? 'var(--green-border)' : 'var(--navy-border)',
               background: investWins ? 'var(--green-dim)' : 'var(--navy-dim)',
             }}>
-              <span style={{ fontFamily: "'Space Mono',monospace", fontSize: 20, flexShrink: 0, marginTop: 2, color: investWins ? 'var(--green)' : 'var(--navy)' }}>
+              <span style={{ fontFamily: "var(--font-mono)", fontSize: 20, flexShrink: 0, marginTop: 2, color: investWins ? 'var(--green)' : 'var(--navy)' }}>
                 {investWins ? '▲' : '◆'}
               </span>
               <div style={{ fontSize: 13, color: 'var(--text2)', lineHeight: 1.65 }}>
@@ -227,7 +242,7 @@ export default function LoanPrepay() {
             <span style={{ fontSize: 12, color: 'var(--text2)' }}>Break-even investment return</span>
             {beRate !== null ? (
               <>
-                <span style={{ fontFamily: "'Space Mono',monospace", fontSize: 16, fontWeight: 700, color: inv >= beRate ? 'var(--green)' : 'var(--navy)' }}>
+                <span style={{ fontFamily: "var(--font-mono)", fontSize: 16, fontWeight: 700, color: inv >= beRate ? 'var(--green)' : 'var(--navy)' }}>
                   {beRate.toFixed(1)}% p.a.
                 </span>
                 <span style={{ fontSize: 12, color: 'var(--text2)' }}>
@@ -245,7 +260,7 @@ export default function LoanPrepay() {
 
           {/* Three scenarios at a glance */}
           <div style={{ background: 'var(--surface2)', borderRadius: 'var(--rs)', padding: '12px 14px' }}>
-            <div style={{ fontSize: 10, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.5px', color: 'var(--text3)', marginBottom: 10 }}>All three scenarios at a glance</div>
+            <div style={{ fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.5px', color: 'var(--text3)', marginBottom: 10 }}>All three scenarios at a glance</div>
             {[
               { lbl: 'Prepay immediately',        val: fmtShort(lump + intSaved), note: 'Net benefit (principal + interest saved)',                     color: 'var(--navy)' },
               { lbl: 'Invest in equity',          val: fmtShort(postTaxFV),       note: `Post-LTCG at ${inv}% CAGR over ${fmtDuration(tenureMonths)}`, color: 'var(--gold)' },
@@ -254,9 +269,9 @@ export default function LoanPrepay() {
               <div key={i} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', padding: '5px 0', borderBottom: i < 2 ? '1px solid var(--border-light)' : 'none' }}>
                 <div>
                   <div style={{ fontSize: 12, color: s.color, fontWeight: 500 }}>{s.lbl}</div>
-                  <div style={{ fontSize: 10, color: 'var(--text3)', marginTop: 1 }}>{s.note}</div>
+                  <div style={{ fontSize: 11, color: 'var(--text3)', marginTop: 1 }}>{s.note}</div>
                 </div>
-                <div style={{ fontFamily: "'Space Mono',monospace", fontSize: 14, color: s.color, fontWeight: 500 }}>{s.val}</div>
+                <div style={{ fontFamily: "var(--font-mono)", fontSize: 14, color: s.color, fontWeight: 500 }}>{s.val}</div>
               </div>
             ))}
           </div>
@@ -296,11 +311,11 @@ export default function LoanPrepay() {
         ].map((card, i) => (
           <div key={i} style={{ background: 'var(--surface2)', borderRadius: 'var(--r)', padding: '16px 18px', borderTop: `3px solid ${card.color}` }}>
             <div style={{ fontSize: 10, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.8px', color: card.color, marginBottom: 4 }}>{card.label}</div>
-            <div style={{ fontFamily: "'Syne',sans-serif", fontSize: 15, fontWeight: 700, color: 'var(--text)', marginBottom: 12 }}>{card.name}</div>
+            <div style={{ fontFamily: "var(--font-display)", fontSize: 15, fontWeight: 700, color: 'var(--text)', marginBottom: 12 }}>{card.name}</div>
             {card.rows.map(([l, v, cost], j) => (
               <div key={j} style={{ display: 'flex', justifyContent: 'space-between', padding: '4px 0', borderBottom: '0.5px solid var(--border-light)', fontSize: '11.5px' }}>
                 <span style={{ color: 'var(--text2)' }}>{l}</span>
-                <span style={{ fontFamily: "'Space Mono',monospace", fontSize: 11, color: cost ? 'var(--red)' : card.color }}>{v}</span>
+                <span style={{ fontFamily: "var(--font-mono)", fontSize: 11, color: cost ? 'var(--red)' : card.color }}>{v}</span>
               </div>
             ))}
           </div>
@@ -330,7 +345,7 @@ export default function LoanPrepay() {
             <div style={{ display: 'flex', gap: 6 }}>
               {[['base', 'No Prepay'], ['tenure', 'Reduce Tenure'], ['emi', 'Reduce EMI']].map(([id, label]) => (
                 <button key={id} onClick={() => setAmortTab(id)}
-                  style={{ fontFamily: "'DM Sans',sans-serif", fontSize: 11, fontWeight: 500, padding: '4px 12px', borderRadius: 20,
+                  style={{ fontFamily: "var(--font-body)", fontSize: 11, fontWeight: 500, padding: '4px 12px', borderRadius: 20,
                     border: `1px solid ${amortTab === id ? 'var(--navy-border)' : 'var(--border)'}`,
                     background: amortTab === id ? 'var(--navy-light)' : 'var(--surface2)',
                     color: amortTab === id ? 'var(--navy)' : 'var(--text2)', cursor: 'pointer' }}>

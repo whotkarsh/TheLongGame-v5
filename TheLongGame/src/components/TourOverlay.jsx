@@ -176,7 +176,7 @@ export default function TourOverlay({ onEnd }) {
             )}
           </mask>
         </defs>
-        <rect width="100%" height="100%" fill="rgba(15,25,50,0.72)" mask="url(#tour-mask)" />
+        <rect width="100%" height="100%" fill="var(--overlay-dark)" mask="url(#tour-mask)" />
       </svg>
 
       {/* Spotlight border */}
@@ -186,8 +186,8 @@ export default function TourOverlay({ onEnd }) {
           top: spotlight.top, left: spotlight.left,
           width: spotlight.width, height: spotlight.height,
           borderRadius: 10,
-          border: '2px solid #B8860B',
-          boxShadow: '0 0 0 4px rgba(184,134,11,0.2)',
+          border: '2px solid var(--gold)',
+          boxShadow: '0 0 0 4px var(--gold-dim)',
           pointerEvents: 'none',
           transition: 'all .4s cubic-bezier(.4,0,.2,1)',
         }} />
@@ -198,15 +198,15 @@ export default function TourOverlay({ onEnd }) {
 
         {/* Counter + close */}
         <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', marginBottom:10 }}>
-          <span style={{ fontFamily:"'Space Mono',monospace", fontSize:'10.5px', color:'var(--text3)' }}>
+          <span style={{ fontFamily:"var(--font-mono)", fontSize:11, color:'var(--text3)' }}>
             {String(step+1).padStart(2,'0')} / {String(total).padStart(2,'0')}
           </span>
-          <button onClick={onEnd}
+          <button onClick={onEnd} className="tour-close-btn"
             style={{ background:'none', border:'none', cursor:'pointer', color:'var(--text3)', fontSize:18, lineHeight:1, padding:'0 2px' }}>✕</button>
         </div>
 
         {/* Title */}
-        <div style={{ fontFamily:"'Syne',sans-serif", fontSize:16, fontWeight:700, color:'var(--text)', marginBottom:8, lineHeight:1.3 }}>
+        <div style={{ fontFamily:"var(--font-display)", fontSize:16, fontWeight:700, color:'var(--text)', marginBottom:8, lineHeight:1.3 }}>
           {current.title}
         </div>
 
@@ -218,7 +218,7 @@ export default function TourOverlay({ onEnd }) {
         {/* Dots */}
         <div style={{ display:'flex', gap:5, marginBottom:16 }}>
           {Array.from({ length: total }, (_, i) => (
-            <div key={i} onClick={() => setStep(i)} style={{
+            <div key={i} onClick={() => setStep(i)} className="tour-dot" style={{
               width:  i === step ? 18 : 6, height: 6,
               borderRadius: 3, cursor: 'pointer',
               background: i === step ? 'var(--navy)' : i < step ? 'var(--navy-border)' : 'var(--border)',
@@ -229,19 +229,19 @@ export default function TourOverlay({ onEnd }) {
 
         {/* Buttons */}
         <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center' }}>
-          <button onClick={onEnd}
-            style={{ fontFamily:"'DM Sans',sans-serif", fontSize:12, color:'var(--text3)', background:'none', border:'none', cursor:'pointer', padding:0 }}>
+          <button onClick={onEnd} className="tour-skip-btn"
+            style={{ fontFamily:"var(--font-body)", fontSize:13, color:'var(--text3)', background:'none', border:'none', cursor:'pointer', padding:0 }}>
             Skip tour
           </button>
           <div style={{ display:'flex', gap:8 }}>
             {step > 0 && (
-              <button onClick={prev}
-                style={{ fontFamily:"'DM Sans',sans-serif", fontSize:13, fontWeight:500, padding:'8px 16px', borderRadius:9, border:'1px solid var(--border)', background:'transparent', color:'var(--text2)', cursor:'pointer' }}>
+              <button onClick={prev} className="tour-back-btn"
+                style={{ fontFamily:"var(--font-body)", fontSize:13, fontWeight:500, padding:'8px 16px', borderRadius:9, border:'1px solid var(--border)', background:'transparent', color:'var(--text2)', cursor:'pointer' }}>
                 ← Back
               </button>
             )}
-            <button onClick={next}
-              style={{ fontFamily:"'DM Sans',sans-serif", fontSize:13, fontWeight:600, padding:'8px 20px', borderRadius:9, border:'none', background:'var(--navy)', color:'#fff', cursor:'pointer' }}>
+            <button onClick={next} className="tour-next-btn"
+              style={{ fontFamily:"var(--font-body)", fontSize:13, fontWeight:600, padding:'8px 20px', borderRadius:9, border:'none', background:'var(--navy)', color:'var(--surface)', cursor:'pointer' }}>
               {step + 1 >= total ? 'Done ✓' : 'Next →'}
             </button>
           </div>
