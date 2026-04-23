@@ -166,12 +166,18 @@ function AppInner() {
 
   // Swipe gesture
   const touchStart = React.useRef(null);
-  const handleTouchStart = (e) => { touchStart.current = e.touches[0].clientX; };
+  const handleTouchStart = (e) => {
+    // Don't hijack range slider drags
+    if (e.target.tagName === 'INPUT' && e.target.type === 'range') return;
+    touchStart.current = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+  };
   const handleTouchEnd = (e) => {
     if (touchStart.current === null) return;
-    const dx = e.changedTouches[0].clientX - touchStart.current;
+    const dx = e.changedTouches[0].clientX - touchStart.current.x;
+    const dy = e.changedTouches[0].clientY - touchStart.current.y;
     touchStart.current = null;
     if (Math.abs(dx) < 50) return; // too short
+    if (Math.abs(dy) > Math.abs(dx) * 0.6) return; // more vertical than horizontal — ignore
     if (dx < 0) {
       // Swipe left → go to next tab
       const next = allModes[modeIdx + 1];
