@@ -815,6 +815,10 @@ input[type="range"]:focus-visible { outline: 2px solid var(--navy); outline-offs
   .concept-rule-text{font-size:12px}
   /* ctrl-num smaller on mobile */
   .ctrl-num{font-size:11.5px;min-width:56px;max-width:80px;padding:2px 5px}
+  /* ctrl-label: allow wrapping so full label is always visible */
+  .ctrl-label{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.35}
+  /* align input to top when label wraps to 2 lines */
+  .ctrl-top{align-items:flex-start}
   /* alloc-amt hidden on very small — too crowded */
   .alloc-amt{display:none}
   .alloc-pct{min-width:28px}
