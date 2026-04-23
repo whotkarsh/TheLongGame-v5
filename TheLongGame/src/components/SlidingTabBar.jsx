@@ -18,12 +18,16 @@ export default function SlidingTabBar({ tabs, activeId, onSelect, className = ''
     const cRect = container.getBoundingClientRect();
 
     setPill({
-      left:   bRect.left - cRect.left,
+      left:   bRect.left - cRect.left + container.scrollLeft,
       top:    bRect.top  - cRect.top,
       width:  bRect.width,
       height: bRect.height,
       ready:  true,
     });
+
+    // Scroll active pill into centre of the strip (mobile horizontal scroll)
+    const scrollTarget = btn.offsetLeft - container.offsetWidth / 2 + btn.offsetWidth / 2;
+    container.scrollTo({ left: scrollTarget, behavior: 'smooth' });
   }, [activeId, tabs]);
 
   return (
