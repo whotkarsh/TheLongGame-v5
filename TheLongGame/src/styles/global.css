@@ -813,10 +813,10 @@ input[type="range"]:focus-visible { outline: 2px solid var(--navy); outline-offs
   /* Concept card tighter */
   .concept-card-title{font-size:12.5px}
   .concept-rule-text{font-size:12px}
-  /* ctrl-num: compact on mobile so label has room to breathe */
-  .ctrl-num{font-size:11px;min-width:44px;max-width:56px;width:44px;padding:2px 4px;flex-shrink:0}
-  /* ctrl-label: slightly smaller so longest labels stay single-line */
-  .ctrl-label{font-size:11.5px}
+  /* ctrl-num: enough for 7-digit numbers, no more */
+  .ctrl-num{font-size:11px;min-width:58px;max-width:72px;padding:2px 5px;flex-shrink:0}
+  /* ctrl-label: smaller font frees horizontal space for labels to stay single-line */
+  .ctrl-label{font-size:11px}
   /* alloc-amt hidden on very small — too crowded */
   .alloc-amt{display:none}
   .alloc-pct{min-width:28px}
