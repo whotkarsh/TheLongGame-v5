@@ -1,4 +1,4 @@
-import React, { useState, lazy, Suspense } from 'react';
+import React, { useState, useEffect, useRef, lazy, Suspense } from 'react';
 import { TrendingUp, Hourglass, Flag, Umbrella, Shield, PieChart, Home, Car, Scissors, CreditCard, ArrowUpRight, Rocket, Compass, RotateCcw, BookOpen, Download, Settings, Sun, Moon } from 'lucide-react';
 import { AppProvider, useApp } from './hooks/useAppState';
 
@@ -164,8 +164,25 @@ function AppInner() {
     window.location.reload();
   };
 
+  // Parse subtitle once — used in header and mobile app bar
+  const subtitleParts = info.subtitle.split(' · ');
+  const movieName = subtitleParts[0];
+  const funcDesc  = subtitleParts.slice(1, -1).join(' · ');
+  const fyLabel   = subtitleParts[subtitleParts.length - 1];
+
+  // Screen title fade on module change
+  const [titleVisible, setTitleVisible] = useState(true);
+  const prevMode = useRef(currentMode);
+  useEffect(() => {
+    if (prevMode.current === currentMode) return;
+    prevMode.current = currentMode;
+    setTitleVisible(false);
+    const t = setTimeout(() => setTitleVisible(true), 80);
+    return () => clearTimeout(t);
+  }, [currentMode]);
+
   // Swipe gesture
-  const touchStart = React.useRef(null);
+  const touchStart = useRef(null);
   const handleTouchStart = (e) => {
     // Don't hijack range slider drags
     if (e.target.tagName === 'INPUT' && e.target.type === 'range') return;
@@ -193,6 +210,27 @@ function AppInner() {
 
   return (
     <div>
+      {/* ── Mobile app bar — native-style sticky top bar (hidden on desktop) ── */}
+      <div className="mobile-app-bar">
+        <div className="mobile-app-bar__left">
+          <span className="mobile-app-bar__wordmark">The Long Game</span>
+          <span className={`mobile-app-bar__title${titleVisible ? '' : ' mobile-app-bar__title--out'}`}>
+            {funcDesc}
+          </span>
+          <span className="mobile-app-bar__movie">{movieName}</span>
+        </div>
+        <div className="mobile-app-bar__actions">
+          <button className="mobile-app-bar__icon-btn" onClick={() => setShowGuide(true)}
+            aria-label="Open guide" data-tour="btn-guide">
+            <BookOpen size={18} strokeWidth={1.75} />
+          </button>
+          <button className="mobile-app-bar__icon-btn" onClick={() => setShowSettings(true)}
+            aria-label="Settings" data-tour="tax-slab">
+            <Settings size={18} strokeWidth={1.75} />
+          </button>
+        </div>
+      </div>
+
       {/* Page progress bar */}
       <div id="page-progress" style={{ width: progress + '%' }} />
 
@@ -202,21 +240,13 @@ function AppInner() {
         <div className="hdr">
           <div>
             <h1>The Long Game, <span className="title-accent">Engineered</span></h1>
-            {(() => {
-              const parts = info.subtitle.split(' · ');
-              const movie = parts[0];
-              const funcDesc = parts.slice(1, -1).join(' · ');
-              const fy = parts[parts.length - 1];
-              return (
-                <div style={{ marginTop: 7 }}>
-                  <div style={{ display:'flex', alignItems:'baseline', gap:10, flexWrap:'wrap' }}>
-                    <span style={{ fontFamily:'var(--font-display)', fontSize:14, fontWeight:700, color:'var(--text)', letterSpacing:'-0.2px', lineHeight:1.3 }}>{funcDesc}</span>
-                    <span style={{ fontFamily:'var(--font-mono)', fontSize:10, color:'var(--text3)', letterSpacing:'0.5px' }}>{fy}</span>
-                  </div>
-                  <div style={{ marginTop:3, fontSize:10, color:'var(--text3)', textTransform:'uppercase', letterSpacing:'1.6px', fontWeight:500 }}>{movie}</div>
-                </div>
-              );
-            })()}
+            <div style={{ marginTop: 7 }}>
+              <div style={{ display:'flex', alignItems:'baseline', gap:10, flexWrap:'wrap' }}>
+                <span style={{ fontFamily:'var(--font-display)', fontSize:14, fontWeight:700, color:'var(--text)', letterSpacing:'-0.2px', lineHeight:1.3 }}>{funcDesc}</span>
+                <span style={{ fontFamily:'var(--font-mono)', fontSize:10, color:'var(--text3)', letterSpacing:'0.5px' }}>{fyLabel}</span>
+              </div>
+              <div style={{ marginTop:3, fontSize:10, color:'var(--text3)', textTransform:'uppercase', letterSpacing:'1.6px', fontWeight:500 }}>{movieName}</div>
+            </div>
           </div>
           <div style={{ display:'flex', gap:8, alignItems:'center', flexWrap:'wrap' }}>
             <button onClick={() => setShowTour(true)} className="hdr-btn" title="Take the tour">

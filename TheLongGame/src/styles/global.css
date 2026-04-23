@@ -750,11 +750,10 @@ input[type="range"]:focus-visible { outline: 2px solid var(--navy); outline-offs
 
 /* ── Mobile: prevent horizontal overflow ────────────────── */
 @media(max-width:768px){
-  .hdr{flex-direction:column;align-items:flex-start}
-  .hdr h1{font-size:21px}
-  .hdr > div:last-child{width:100%;flex-wrap:wrap}
+  /* Desktop header replaced by .mobile-app-bar on mobile */
+  .hdr{display:none!important}
   .card{padding:14px;overflow:hidden}
-  .page{padding:20px 14px 80px;padding-top:max(20px,env(safe-area-inset-top))}
+  .page{padding:16px 14px 80px}
   /* Tables scroll within their container, not the page */
   .proj-table,.cf-amort-table,.dsb-table,.fr-sens-table{
     display:block;overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%
@@ -793,7 +792,7 @@ input[type="range"]:focus-visible { outline: 2px solid var(--navy); outline-offs
   /* Cards tighter padding */
   .card{padding:12px}
   /* Page padding */
-  .page{padding:16px 12px 80px;padding-top:max(16px,env(safe-area-inset-top))}
+  .page{padding:12px 12px 80px}
   /* Insight strips */
   .insight{padding:10px 12px}
   .insight-body{font-size:12px}
@@ -817,13 +816,100 @@ input[type="range"]:focus-visible { outline: 2px solid var(--navy); outline-offs
     padding-bottom: max(80px, calc(60px + env(safe-area-inset-bottom)));
   }
   @media(max-width:768px){
-    .page{ padding-top: max(20px, env(safe-area-inset-top)); }
+    /* Mobile app bar handles safe-area-inset-top — page just needs flat padding */
+    .page{ padding-top: 16px; }
   }
   @media(max-width:430px){
-    .page{ padding-top: max(16px, env(safe-area-inset-top)); }
+    .page{ padding-top: 12px; }
   }
   /* Feedback widget above home bar */
   .feedback-fab{
     bottom: max(24px, calc(16px + env(safe-area-inset-bottom))) !important;
   }
+}
+
+/* ══════════════════════════════════════════════════════════
+   MOBILE APP BAR — native-style sticky top bar
+   ══════════════════════════════════════════════════════════ */
+.mobile-app-bar{display:none}
+
+@media(max-width:768px){
+  .mobile-app-bar{
+    display:flex;align-items:center;justify-content:space-between;
+    position:sticky;top:0;z-index:9000;
+    background:var(--surface);
+    border-bottom:1px solid var(--border);
+    box-shadow:0 1px 8px rgba(0,0,0,0.06);
+    padding-top:max(10px,env(safe-area-inset-top));
+    padding-bottom:10px;
+    padding-left:max(16px,env(safe-area-inset-left));
+    padding-right:max(14px,env(safe-area-inset-right));
+  }
+  .mobile-app-bar__left{
+    display:flex;flex-direction:column;gap:1px;
+    min-width:0;flex:1;margin-right:8px;
+  }
+  .mobile-app-bar__wordmark{
+    font-family:var(--font-display);font-size:10px;font-weight:600;
+    letter-spacing:0.4px;color:var(--text3);line-height:1.2;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .mobile-app-bar__title{
+    font-family:var(--font-display);font-size:17px;font-weight:700;
+    letter-spacing:-0.3px;color:var(--text);line-height:1.25;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+    opacity:1;transition:opacity .1s ease;
+  }
+  .mobile-app-bar__title--out{opacity:0}
+  .mobile-app-bar__movie{
+    font-family:var(--font-display);font-size:9px;font-weight:500;
+    letter-spacing:1.4px;text-transform:uppercase;
+    color:var(--text3);line-height:1.2;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .mobile-app-bar__actions{
+    display:flex;align-items:center;gap:4px;flex-shrink:0;
+  }
+  .mobile-app-bar__icon-btn{
+    display:flex;align-items:center;justify-content:center;
+    width:38px;height:38px;border-radius:9px;
+    border:none;background:transparent;color:var(--text2);
+    cursor:pointer;-webkit-tap-highlight-color:transparent;
+    transition:background .15s,color .15s;
+  }
+  .mobile-app-bar__icon-btn:active{background:var(--surface2);color:var(--text)}
+
+  /* ── Mode pills → horizontal scrollable strip ── */
+  .mode-switcher-pill,
+  .mode-switcher-pill.planners-pill{
+    display:flex!important;flex-wrap:nowrap!important;
+    overflow-x:auto;-webkit-overflow-scrolling:touch;
+    scrollbar-width:none;gap:4px;padding:4px;
+  }
+  .mode-switcher-pill::-webkit-scrollbar{display:none}
+  .mode-switcher-pill .mode-btn{
+    flex:0 0 auto;width:76px;min-width:76px;
+    flex-direction:column;align-items:center;justify-content:center;
+    text-align:center;padding:8px 4px;gap:0;
+    border-radius:8px;min-height:52px;white-space:normal;
+  }
+  .mode-switcher-pill .mode-btn .tab-icon{display:flex;margin-bottom:4px}
+  .mode-switcher-pill .mode-btn .tab-name{
+    font-size:10.5px;font-weight:500;line-height:1.25;
+    text-align:center;white-space:normal;word-break:break-word;
+  }
+  .mode-switcher-pill .mode-btn .tab-sub{display:none}
+  /* Hide SlidingTabBar's scroll-unaware absolute pill on mobile;
+     use plain active background instead */
+  .mode-switcher-pill > div[style*="position: absolute"]{display:none!important}
+  .mode-switcher-pill .mode-btn.active{
+    background:var(--surface)!important;
+    box-shadow:0 1px 4px rgba(0,0,0,0.1);
+  }
+}
+
+@media(max-width:430px){
+  .mobile-app-bar__title{font-size:15px}
+  .mode-switcher-pill .mode-btn{width:68px;min-width:68px;min-height:48px;padding:6px 3px}
+  .mode-switcher-pill .mode-btn .tab-name{font-size:9.5px}
 }
