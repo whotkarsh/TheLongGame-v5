@@ -813,10 +813,28 @@ input[type="range"]:focus-visible { outline: 2px solid var(--navy); outline-offs
   /* Concept card tighter */
   .concept-card-title{font-size:12.5px}
   .concept-rule-text{font-size:12px}
-  /* ctrl-num: enough for 7-digit numbers, no more */
-  .ctrl-num{font-size:11px;min-width:58px;max-width:72px;padding:2px 5px;flex-shrink:0}
-  /* ctrl-label: smaller font frees horizontal space for labels to stay single-line */
-  .ctrl-label{font-size:11px}
+  /* Mobile ctrl layout — label gets full top row, number moves beside slider
+     display:contents dissolves .ctrl-top so its children join the grid directly */
+  .ctrl-row{
+    display:grid;
+    grid-template-areas:"label label" "slider num";
+    grid-template-columns:1fr auto;
+    column-gap:8px;row-gap:4px;
+  }
+  .ctrl-top{display:contents}
+  .ctrl-label{
+    grid-area:label;
+    font-size:11.5px;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+    align-self:center;
+  }
+  .ctrl-num{
+    grid-area:num;
+    font-size:11px;min-width:58px;max-width:68px;
+    padding:2px 5px;flex-shrink:0;align-self:center;
+  }
+  .ctrl-row > input[type=range]{grid-area:slider;align-self:center}
+  .ctrl-row > div:last-child{grid-column:1/-1}
   /* alloc-amt hidden on very small — too crowded */
   .alloc-amt{display:none}
   .alloc-pct{min-width:28px}
