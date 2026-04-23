@@ -830,8 +830,8 @@ input[type="range"]:focus-visible { outline: 2px solid var(--navy); outline-offs
   }
   .ctrl-num{
     grid-area:num;
-    font-size:11px;min-width:58px;max-width:68px;
-    padding:2px 5px;flex-shrink:0;align-self:center;
+    font-size:10.5px;min-width:46px;max-width:56px;
+    padding:2px 4px;flex-shrink:0;align-self:center;
   }
   .ctrl-row > input[type=range]{grid-area:slider;align-self:center}
   .ctrl-row > div:last-child{grid-column:1/-1}
