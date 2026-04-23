@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef, lazy, Suspense } from 'react';
-import { TrendingUp, Hourglass, Flag, Umbrella, Shield, PieChart, Home, Car, Scissors, CreditCard, ArrowUpRight, Rocket, Compass, RotateCcw, BookOpen, Download, Settings, Sun, Moon } from 'lucide-react';
+import { TrendingUp, Hourglass, Flag, Umbrella, Shield, PieChart, Home, Car, Scissors, CreditCard, ArrowUpRight, Rocket, Compass, RotateCcw, BookOpen, Download, Settings, Sun, Moon, Layers, Wrench } from 'lucide-react';
 import { AppProvider, useApp } from './hooks/useAppState';
 
 const LUCIDE_MAP = { TrendingUp, Hourglass, Flag, Umbrella, Shield, PieChart, Home, Car, Scissors, CreditCard, ArrowUpRight, Rocket };
@@ -170,6 +170,17 @@ function AppInner() {
   const funcDesc  = subtitleParts.slice(1, -1).join(' · ');
   const fyLabel   = subtitleParts[subtitleParts.length - 1];
 
+  // Current mode icon (for active bottom tab)
+  const ALL_MODES_FLAT = [...PLANNER_MODES, ...TOOLS_MODES];
+  const currentModeIcon = ALL_MODES_FLAT.find(m => m.id === currentMode)?.icon || 'TrendingUp';
+
+  // Sync browser theme-color with active colour mode
+  const THEME_COLORS = { light:'#F4F4F1', dark:'#0F1117', black:'#000000', 'batman-dark':'#0D0D0D', 'batman-light':'#F5F5F5' };
+  useEffect(() => {
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', THEME_COLORS[colorMode] || '#1B3A6B');
+  }, [colorMode]);
+
   // Screen title fade on module change
   const [titleVisible, setTitleVisible] = useState(true);
   const prevMode = useRef(currentMode);
@@ -335,8 +346,8 @@ function AppInner() {
       {/* ── Bottom tab bar — mobile only ── */}
       <div className="bottom-tab-bar">
         {[
-          { tier:'planners', label:'Planners', defaultMode:'mf' },
-          { tier:'tools',    label:'Tools',    defaultMode:'budget', tourId:'tier-tools' },
+          { tier:'planners', label:'Planners', defaultMode:'mf',    TierIcon: Layers  },
+          { tier:'tools',    label:'Tools',    defaultMode:'budget', TierIcon: Wrench, tourId:'tier-tools' },
         ].map(tab => {
           const isActive = currentTier === tab.tier;
           const modeName = isActive ? (MODULE_MAP[currentMode]?.subtitle?.split('·')[0]?.trim() || '') : '';
@@ -346,6 +357,11 @@ function AppInner() {
               data-tour={tab.tourId}
               className={`bottom-tab${isActive ? ' active' : ''}`}
               onClick={() => { switchTier(tab.tier); }}>
+              <span className="bottom-tab-icon">
+                {isActive
+                  ? <ModeIcon name={currentModeIcon} size={16} />
+                  : <tab.TierIcon size={16} strokeWidth={1.75} />}
+              </span>
               <span className="bottom-tab-label">{tab.label}</span>
               <span className="bottom-tab-sub">{isActive ? modeName : (tab.tier === 'planners' ? 'Investment · Goals' : 'Calculators')}</span>
             </button>
