@@ -437,7 +437,7 @@ function AppInner() {
                       }}>
                       <div style={{ display:'flex', gap:4 }}>
                         {m.preview.map((c,i) => (
-                          <div key={i} style={{ width:12, height:12, borderRadius:'50%', background:c, border:'1px solid rgba(128,128,128,0.15)' }} />
+                          <div key={i} style={{ width:12, height:12, borderRadius:'50%', background:c, border:'1px solid var(--border)' }} />
                         ))}
                       </div>
                       <span style={{ fontFamily:"var(--font-body)", fontSize:11, fontWeight:500, color:isActive?'var(--navy)':'var(--text2)' }}>
@@ -469,7 +469,7 @@ function AppInner() {
                       }}>
                       <div style={{ display:'flex', gap:4 }}>
                         {m.preview.map((c,i) => (
-                          <div key={i} style={{ width:12, height:12, borderRadius:'50%', background:c, border:'1px solid rgba(128,128,128,0.15)' }} />
+                          <div key={i} style={{ width:12, height:12, borderRadius:'50%', background:c, border:'1px solid var(--border)' }} />
                         ))}
                       </div>
                       <span style={{ fontFamily:"var(--font-body)", fontSize:11, fontWeight:500, color:isActive?'var(--navy)':'var(--text2)' }}>
