@@ -45,6 +45,7 @@ export const PLANNER_MODES = [
   { id:'goal',   icon:'Flag',       name:'The Bucket List',            sub:'Goals · Timeline'       },
   { id:'ef',     icon:'Umbrella',   name:'The Martian',                sub:'Emergency · Safety'     },
   { id:'ins',    icon:'Shield',     name:'The Umbrella Academy',       sub:'Insurance · Gaps'       },
+  { id:'tax',    icon:'Calculator', name:'The Accountant',             sub:'New vs Old · Breakdown' },
 ];
 
 export const TOOLS_MODES = [

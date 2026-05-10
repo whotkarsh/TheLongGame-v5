@@ -1,15 +1,15 @@
 import React, { useState, useEffect, useRef, lazy, Suspense } from 'react';
-import { TrendingUp, Hourglass, Flag, Umbrella, Shield, PieChart, Home, Car, Scissors, CreditCard, ArrowUpRight, Rocket, Compass, RotateCcw, BookOpen, Download, Settings, Sun, Moon, Layers, Wrench } from 'lucide-react';
+import { TrendingUp, Hourglass, Flag, Umbrella, Shield, PieChart, Home, Car, Scissors, CreditCard, ArrowUpRight, Rocket, Calculator, Compass, RotateCcw, BookOpen, Download, Settings, Sun, Moon, Layers, Wrench } from 'lucide-react';
 import { AppProvider, useApp } from './hooks/useAppState';
 
-const LUCIDE_MAP = { TrendingUp, Hourglass, Flag, Umbrella, Shield, PieChart, Home, Car, Scissors, CreditCard, ArrowUpRight, Rocket };
+const LUCIDE_MAP = { TrendingUp, Hourglass, Flag, Umbrella, Shield, PieChart, Home, Car, Scissors, CreditCard, ArrowUpRight, Rocket, Calculator };
 function ModeIcon({ name, size = 16, ...props }) {
   const Comp = LUCIDE_MAP[name];
   return Comp ? <Comp size={size} strokeWidth={1.75} {...props} /> : null;
 }
 import WelcomeCard from './components/WelcomeCard';
 import GuideModal from './components/GuideModal';
-import SkeletonLoader from './components/SkeletonLoader';
+import SkeletonLoader, { SkeletonLayout } from './components/SkeletonLoader';
 import TourOverlay from './components/TourOverlay';
 import SlidingTabBar from './components/SlidingTabBar';
 import FeedbackWidget from './components/FeedbackWidget';
@@ -26,6 +26,7 @@ const DebtStrategies  = lazy(() => import('./modules/tools/DebtStrategies'));
 const HomeBuying      = lazy(() => import('./modules/tools/HomeBuying'));
 const LoanPrepay      = lazy(() => import('./modules/tools/LoanPrepay'));
 const FIRECalculator  = lazy(() => import('./modules/tools/FIRECalculator'));
+const TaxCalculator   = lazy(() => import('./modules/planners/TaxCalculator'));
 import { PLANNER_MODES, TOOLS_MODES, CURRENT_FY } from './utils/constants';
 
 const MODULE_MAP = {
@@ -41,6 +42,7 @@ const MODULE_MAP = {
   cc:     { component: CreditCardTrap,  tier: 'tools',    subtitle: 'Liar Liar · Credit Card True Cost · FY 2025–26' },
   debt:   { component: DebtStrategies,  tier: 'tools',    subtitle: 'Prison Break · Avalanche vs Snowball · FY 2025–26' },
   fire:   { component: FIRECalculator,  tier: 'tools',    subtitle: 'Office Space · FIRE Calculator · FY 2025–26' },
+  tax:    { component: TaxCalculator,   tier: 'planners', subtitle: 'The Accountant · New vs Old Regime · FY 2025–26 & 2026–27' },
 };
 
 import { getMarginalSlab, getSlabLabel } from './utils/finance';
@@ -317,7 +319,7 @@ function AppInner() {
           onTouchEnd={handleTouchEnd}
           style={{ overflowX: 'hidden' }}
         >
-          <Suspense fallback={<SkeletonLoader delay={0}>{null}</SkeletonLoader>}>
+          <Suspense fallback={<SkeletonLayout />}>
             <SkeletonLoader delay={350}>
               <ModComp />
             </SkeletonLoader>
