@@ -5,7 +5,6 @@ import ConceptCard from '../../components/ConceptCard';
 import AnimatedNumber from '../../components/AnimatedNumber';
 import { lsGet, lsSet, fmtShort, fmtFull } from '../../utils/finance';
 import { useApp } from '../../hooks/useAppState';
-import { useIsMobile } from '../../hooks/useIsMobile';
 
 const LS = 'tlg_tax_v1';
 const LTCG_EQ_EXEMPT = 125000; // ₹1.25L/yr exempt on equity LTCG
@@ -168,19 +167,23 @@ function computeTax(p, regime) {
   const { tax: rawSlab, rows: slabRows } = runSlabs(taxableIncome, slabs);
 
   // 87A Rebate — applies to slab tax only, not to special-rate capital gains
-  // New regime: total income ≤ ₹12L → min(slab tax, ₹60,000)
-  // Old regime: total income ≤ ₹5L  → min(slab tax, ₹12,500)
+  // New regime: total income ≤ ₹12L → full rebate (zero slab tax, up to ₹60,000)
+  // Old regime: total income ≤ ₹5L  → full rebate (up to ₹12,500)
+  // Marginal relief (new regime): when totalIncome just exceeds ₹12L, the combined
+  // tax (slab + CG) is capped at (totalIncome − ₹12L) so adding ₹1 of income
+  // never costs more than ₹1 in tax. Applied via a partial rebate on slab tax.
   let rebate = 0;
-  if (regime === 'new' && totalIncome <= 1200000) {
-    rebate = Math.min(rawSlab, 60000);
+  if (regime === 'new') {
+    if (totalIncome <= 1200000) {
+      rebate = Math.min(rawSlab, 60000);
+    } else {
+      // Marginal relief: (slabAfterRebate + cgTax) ≤ (totalIncome − 12L)
+      const excessOverThreshold = totalIncome - 1200000;
+      const maxSlabTax = Math.max(0, excessOverThreshold - cgTax);
+      if (rawSlab > maxSlabTax) rebate = rawSlab - maxSlabTax;
+    }
   } else if (regime === 'old' && totalIncome <= 500000) {
     rebate = Math.min(rawSlab, 12500);
-  }
-  // Marginal relief: tax after rebate ≥ (total income − ₹12L)
-  // so adding ₹1 of income never costs more than ₹1 in tax
-  if (regime === 'new' && taxableIncome > 1200000) {
-    const minTax = taxableIncome - 1200000;
-    rebate = Math.max(0, Math.min(rebate, rawSlab - minTax));
   }
   const slabAfterRebate = Math.max(0, rawSlab - rebate);
 
@@ -190,15 +193,18 @@ function computeTax(p, regime) {
   const total = Math.round(taxBeforeSC + sc + cess);
 
   const grossIncome = salary + other;
+  // Effective exempt for LTCG equity = ₹1.25L exemption + any unused basic exemption absorbed
+  const lgEqExempt = lgEqGross - effectiveLgEqTaxable;
   return {
     grossIncome, stdDed, profTaxAmt, npsEmp, hpLoss,
     c80C, c80D, cNPS1, cHRA, cOth, chVI,
     taxableIncome, slabRows, rawSlab, rebate, slabAfterRebate,
-    lgEqGross, lgEqTaxable: effectiveLgEqTaxable, lgEqTax,
-    sgEqGross, sgEqTax,
-    lgOtGross, lgOtTax,
+    lgEqGross, lgEqTaxable: effectiveLgEqTaxable, lgEqExempt, lgEqTax,
+    sgEqGross, sgEqTaxable: effectiveSgEq, sgEqTax,
+    lgOtGross, lgOtTaxable: effectiveLgOt, lgOtTax,
     cgTax, taxBeforeSC, sc, cess, total, totalIncome,
-    effectiveRate: grossIncome > 0 ? total / grossIncome : 0,
+    // Effective rate over gross total income (salary + other + CG) — includes CG in denominator
+    effectiveRate: totalIncome > 0 ? total / (grossIncome + lgEqGross + sgEqGross + lgOtGross) : 0,
   };
 }
 
@@ -359,7 +365,6 @@ const FY_INFO = {
 // ── Main component ─────────────────────────────────────────────────────────────
 export default function TaxCalculator() {
   useApp(); // for theme context
-  const isMobile = useIsMobile();
   const [resetKey, setResetKey] = useState(0);
 
   // ── Inputs ────────────────────────────────────────────────────────────────────
@@ -390,6 +395,7 @@ export default function TaxCalculator() {
     setShowCG(false); setLtcgEquity(0); setStcgEquity(0); setLtcgOther(0);
     setShowDeds(true); setDed80C(0); setDed80D(0); setNps1B(0);
     setHlInterest(0); setHraExempt(0); setOtherDed(0);
+    setBdTab('new');
   }, [resetKey]);
 
   // ── Persist ───────────────────────────────────────────────────────────────────
@@ -404,17 +410,21 @@ export default function TaxCalculator() {
       showDeds, ded80C, ded80D, nps1B, hlInterest, hraExempt, otherDed]);
 
   // ── Compute ───────────────────────────────────────────────────────────────────
-  const params = {
+  const nr = useMemo(() => computeTax({
     category, grossSalary, profTax, npsEmployer, otherIncome,
     ltcgEquity, stcgEquity, ltcgOther,
     ded80C, ded80D, nps1B, hlInterest, hraExempt, otherDed,
-  };
-  const deps = [category, grossSalary, profTax, npsEmployer, otherIncome,
-                ltcgEquity, stcgEquity, ltcgOther,
-                ded80C, ded80D, nps1B, hlInterest, hraExempt, otherDed];
+  }, 'new'), [category, grossSalary, profTax, npsEmployer, otherIncome,
+              ltcgEquity, stcgEquity, ltcgOther,
+              ded80C, ded80D, nps1B, hlInterest, hraExempt, otherDed]);
 
-  const nr = useMemo(() => computeTax(params, 'new'), deps);
-  const or = useMemo(() => computeTax(params, 'old'), deps);
+  const or = useMemo(() => computeTax({
+    category, grossSalary, profTax, npsEmployer, otherIncome,
+    ltcgEquity, stcgEquity, ltcgOther,
+    ded80C, ded80D, nps1B, hlInterest, hraExempt, otherDed,
+  }, 'old'), [category, grossSalary, profTax, npsEmployer, otherIncome,
+              ltcgEquity, stcgEquity, ltcgOther,
+              ded80C, ded80D, nps1B, hlInterest, hraExempt, otherDed]);
 
   const savings     = or.total - nr.total;
   const better      = savings >= 0 ? 'new' : 'old';
@@ -801,7 +811,7 @@ export default function TaxCalculator() {
                   <tr style={{ borderBottom: '1px solid var(--border-light)' }}>
                     <td style={{ padding: '6px 6px 6px 0', fontSize: 12, color: 'var(--text2)' }}>LTCG — Equity</td>
                     <td style={{ padding: '6px 0', fontSize: 12, fontFamily: 'var(--font-mono)', textAlign: 'right', color: 'var(--text2)' }}>{fmtShort(nr.lgEqGross)}</td>
-                    <td style={{ padding: '6px 0 6px 6px', fontSize: 12, fontFamily: 'var(--font-mono)', textAlign: 'right', color: 'var(--green)' }}>−{fmtShort(Math.min(nr.lgEqGross, LTCG_EQ_EXEMPT))}</td>
+                    <td style={{ padding: '6px 0 6px 6px', fontSize: 12, fontFamily: 'var(--font-mono)', textAlign: 'right', color: 'var(--green)' }}>−{fmtShort(nr.lgEqExempt)}</td>
                     <td style={{ padding: '6px 0 6px 6px', fontSize: 12, fontFamily: 'var(--font-mono)', textAlign: 'right', color: 'var(--text2)' }}>{fmtShort(nr.lgEqTaxable)}</td>
                     <td style={{ padding: '6px 0 6px 6px', fontSize: 12, fontFamily: 'var(--font-mono)', textAlign: 'right', color: 'var(--text2)' }}>12.5%</td>
                     <td style={{ padding: '6px 0 6px 6px', fontSize: 12, fontFamily: 'var(--font-mono)', textAlign: 'right', color: 'var(--text)', fontWeight: 600 }}>{fmtShort(nr.lgEqTax)}</td>
@@ -811,8 +821,10 @@ export default function TaxCalculator() {
                   <tr style={{ borderBottom: '1px solid var(--border-light)' }}>
                     <td style={{ padding: '6px 6px 6px 0', fontSize: 12, color: 'var(--text2)' }}>STCG — Equity</td>
                     <td style={{ padding: '6px 0', fontSize: 12, fontFamily: 'var(--font-mono)', textAlign: 'right', color: 'var(--text2)' }}>{fmtShort(nr.sgEqGross)}</td>
-                    <td style={{ padding: '6px 0 6px 6px', fontSize: 12, fontFamily: 'var(--font-mono)', textAlign: 'right', color: 'var(--text3)' }}>—</td>
-                    <td style={{ padding: '6px 0 6px 6px', fontSize: 12, fontFamily: 'var(--font-mono)', textAlign: 'right', color: 'var(--text2)' }}>{fmtShort(nr.sgEqGross)}</td>
+                    <td style={{ padding: '6px 0 6px 6px', fontSize: 12, fontFamily: 'var(--font-mono)', textAlign: 'right', color: nr.sgEqTaxable < nr.sgEqGross ? 'var(--green)' : 'var(--text3)' }}>
+                      {nr.sgEqTaxable < nr.sgEqGross ? `−${fmtShort(nr.sgEqGross - nr.sgEqTaxable)}` : '—'}
+                    </td>
+                    <td style={{ padding: '6px 0 6px 6px', fontSize: 12, fontFamily: 'var(--font-mono)', textAlign: 'right', color: 'var(--text2)' }}>{fmtShort(nr.sgEqTaxable)}</td>
                     <td style={{ padding: '6px 0 6px 6px', fontSize: 12, fontFamily: 'var(--font-mono)', textAlign: 'right', color: 'var(--text2)' }}>20%</td>
                     <td style={{ padding: '6px 0 6px 6px', fontSize: 12, fontFamily: 'var(--font-mono)', textAlign: 'right', color: 'var(--text)', fontWeight: 600 }}>{fmtShort(nr.sgEqTax)}</td>
                   </tr>
@@ -821,8 +833,10 @@ export default function TaxCalculator() {
                   <tr style={{ borderBottom: '1px solid var(--border-light)' }}>
                     <td style={{ padding: '6px 6px 6px 0', fontSize: 12, color: 'var(--text2)' }}>LTCG — Other</td>
                     <td style={{ padding: '6px 0', fontSize: 12, fontFamily: 'var(--font-mono)', textAlign: 'right', color: 'var(--text2)' }}>{fmtShort(nr.lgOtGross)}</td>
-                    <td style={{ padding: '6px 0 6px 6px', fontSize: 12, fontFamily: 'var(--font-mono)', textAlign: 'right', color: 'var(--text3)' }}>—</td>
-                    <td style={{ padding: '6px 0 6px 6px', fontSize: 12, fontFamily: 'var(--font-mono)', textAlign: 'right', color: 'var(--text2)' }}>{fmtShort(nr.lgOtGross)}</td>
+                    <td style={{ padding: '6px 0 6px 6px', fontSize: 12, fontFamily: 'var(--font-mono)', textAlign: 'right', color: nr.lgOtTaxable < nr.lgOtGross ? 'var(--green)' : 'var(--text3)' }}>
+                      {nr.lgOtTaxable < nr.lgOtGross ? `−${fmtShort(nr.lgOtGross - nr.lgOtTaxable)}` : '—'}
+                    </td>
+                    <td style={{ padding: '6px 0 6px 6px', fontSize: 12, fontFamily: 'var(--font-mono)', textAlign: 'right', color: 'var(--text2)' }}>{fmtShort(nr.lgOtTaxable)}</td>
                     <td style={{ padding: '6px 0 6px 6px', fontSize: 12, fontFamily: 'var(--font-mono)', textAlign: 'right', color: 'var(--text2)' }}>12.5%</td>
                     <td style={{ padding: '6px 0 6px 6px', fontSize: 12, fontFamily: 'var(--font-mono)', textAlign: 'right', color: 'var(--text)', fontWeight: 600 }}>{fmtShort(nr.lgOtTax)}</td>
                   </tr>
